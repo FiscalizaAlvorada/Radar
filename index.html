@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar da Câmara de Alvorada</title>
+<meta name="claude:search" content="Site cívico que mostra, só com dados oficiais da Câmara Municipal, o que cada vereador faz: presença nas sessões, como votou e quais propostas apresentou. O morador escolhe um vereador num quadro de fichas e abre a ficha com listas e links para a fonte oficial. Fundo branco, pensado para celular, parecido com um boletim público de transparência.">
+<meta name="description" content="Presença, votos e propostas de cada vereador de Alvorada (RS), só com dados oficiais da Câmara.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: boletim público, sóbrio e claro, para o morador comum no celular
+   IDEA: o quadro de avisos da Câmara — uma ficha por vereador, cada número com a sua fonte
+   PICTURE: o próprio quadro de fichas, logo abaixo do título
+   COLOUR and TYPE: branco, tinta quase preta, laranja do amanhecer (Alvorada); Libre Franklin + Source Sans 3
+   LAYOUT: coluna única até 1100px; fichas em grade que vira lista no celular */
+:root{color-scheme:light;--bg:#fff;--ink:#16161a;--mut:#5b5b66;--line:#e4e4ea;--sun:#d9480f;--sunbg:#fff1e8;--ok:#2b8a3e;--no:#c92a2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Franklin",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+a{color:var(--sun);text-underline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-top:6px solid var(--sun);padding-top:28px;padding-bottom:18px}
+.top h1{font-size:clamp(30px,6vw,46px);font-weight:800}
+.top p{margin:10px 0 0;color:var(--mut);max-width:62ch}
+.meta{font-size:14px;color:var(--mut);margin-top:10px}
+.busca{margin:18px 0 6px;display:flex;gap:10px;flex-wrap:wrap}
+.busca input{flex:1 1 240px;min-height:46px;padding:0 14px;border:2px solid var(--line);border-radius:10px}
+.busca input:focus{border-color:var(--sun);outline:none}
+</style>
+<header class="wrap top">
+  <h1>Radar da Câmara de Alvorada</h1>
+  <p>O que cada vereador faz, só com dados oficiais da Câmara Municipal: presença nas sessões, como votou e quais propostas apresentou. Sem nota e sem opinião.</p>
+  <div class="meta" id="meta">Carregando dados oficiais…</div>
+</header>
+
+<style>
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:14px 0 8px;padding:0;list-style:none}
+.ficha{display:grid;grid-template-columns:56px 1fr;gap:4px 14px;align-items:center;text-align:left;width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:inherit;cursor:pointer;min-height:44px}
+.ficha:hover{border-color:var(--sun);box-shadow:0 2px 0 var(--sun)}
+.foto{width:56px;height:56px;border-radius:50%;background:var(--sunbg);color:var(--sun);display:grid;place-items:center;font:800 19px "Libre Franklin",sans-serif;overflow:hidden;grid-row:span 2}
+.foto img{width:100%;height:100%;object-fit:cover}
+.ficha b{font:600 18px/1.2 "Libre Franklin",sans-serif}
+.ficha small{color:var(--mut);font-size:14px}
+.nums{grid-column:1/-1;display:flex;gap:6px 16px;flex-wrap:wrap;font-size:15px;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.nums span{white-space:nowrap}.nums strong{font-variant-numeric:tabular-nums}
+.sub{font:600 15px "Libre Franklin",sans-serif;color:var(--mut);margin:26px 0 0}
+</style>
+<main class="wrap" id="lista">
+  <div class="busca"><input id="q" type="search" placeholder="Procurar vereador pelo nome ou partido" aria-label="Procurar vereador"></div>
+  <ul class="grade" id="ativos"></ul>
+  <h2 class="sub" id="tit-sup" hidden>Suplentes e quem já saiu do cargo nesta legislatura</h2>
+  <ul class="grade" id="outros"></ul>
+</main>
+
+<style>
+#ficha{padding-bottom:30px}
+.volta{min-height:44px;margin:18px 0 6px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.cab{display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:center;margin:10px 0 18px}
+.cab .foto{width:84px;height:84px;font-size:28px}
+.cab h2{font-size:clamp(28px,5vw,40px)}
+.cab p{margin:4px 0 0;color:var(--mut)}
+.bloco{border-top:1px solid var(--line);padding:20px 0}
+.bloco h3{font-size:22px;margin-bottom:6px}
+.grande{font:800 clamp(30px,7vw,44px)/1 "Libre Franklin",sans-serif;margin:8px 0 4px}
+.nota{font-size:14px;color:var(--mut);margin:6px 0}
+.barra{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0;max-width:520px}
+.barra i{display:block;height:100%;background:var(--sun)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:22px;background:#fff;cursor:pointer;text-align:left}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;margin-left:6px}
+.itens{list-style:none;margin:8px 0;padding:0}
+.itens li{padding:12px 0;border-bottom:1px solid var(--line)}
+.itens .t{font-weight:600}
+.itens .d{color:var(--ink);font-size:16px;margin:2px 0;overflow-wrap:anywhere}
+.itens .m{font-size:14px;color:var(--mut)}
+.voto{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:6px;background:#f1f1f4;white-space:nowrap}
+.voto.FAVORAVEL{background:#e6f4ea;color:var(--ok)}.voto.CONTRARIO{background:#fdecec;color:var(--no)}
+.mais{min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:10px;background:#fff;cursor:pointer;margin-top:10px}
+</style>
+<section class="wrap" id="ficha" hidden aria-live="polite"></section>
+
+<style>
+.ajuda{background:#fafafa;border-top:1px solid var(--line);margin-top:30px;padding:28px 0 40px}
+.ajuda h2{font-size:24px;margin-bottom:10px}
+.ajuda dl{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;max-width:70ch}
+.ajuda dt{font-weight:600;margin-top:10px}.ajuda dd{margin:0;color:#33333b}
+.ajuda p{max-width:70ch}
+</style>
+<footer class="ajuda" id="como-ler">
+  <div class="wrap">
+    <h2>Como ler estes números</h2>
+    <dl>
+      <dt>Presença</dt><dd>Conta só as sessões ordinárias e extraordinárias em que a Câmara registrou a lista de presença no sistema. Se a lista não foi registrada, a sessão não entra na conta: dado ausente não é falta.</dd>
+      <dt>Ausente na votação</dt><dd>O vereador não votou naquele item. Pode ter saído do plenário só naquele momento, por isso não é o mesmo que faltar à sessão.</dd>
+      <dt>Sem voto</dt><dd>O presidente da Câmara normalmente só vota para desempatar. Por isso quase todos os votos dele aparecem como “sem voto”.</dd>
+      <dt>Pedido de providência</dt><dd>Pedido do vereador à Prefeitura para resolver algo na cidade, como conserto de rua, iluminação ou limpeza.</dd>
+      <dt>Indicação</dt><dd>Sugestão do vereador para a Prefeitura fazer algo.</dd>
+      <dt>Requerimento</dt><dd>Pedido formal, por exemplo de informações à Prefeitura.</dd>
+      <dt>Moção</dt><dd>Manifestação da Câmara: parabéns, pesar, apoio ou repúdio.</dd>
+      <dt>Decretos e resoluções</dt><dd>Decisões internas da Câmara, como títulos de cidadão e regras de funcionamento.</dd>
+      <dt>Emendas, pareceres e outros</dt><dd>Mudanças em projetos, opiniões de comissões e outros documentos do andamento.</dd>
+    </dl>
+    <p>Todos os vereadores são medidos com a mesma regra. Os números vêm do <a href="https://cmalvorada.cittatec.com.br/portal-legislativo/vereadores">portal legislativo oficial da Câmara</a> e são atualizados automaticamente uma vez por dia. Cada item das listas tem um link para o documento oficial.</p>
+    <p>Encontrou um erro? Avise pelo Instagram <a href="https://www.instagram.com/fiscalizaalvorada/">@fiscalizaalvorada</a> que a gente corrige.</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const n=x=>Number(x||0).toLocaleString('pt-BR');
+const dt=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'sem data';
+const ini=nome=>nome.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const VOTO={FAVORAVEL:'A favor',CONTRARIO:'Contra',ABSTIDO:'Absteve-se',AUSENTE:'Ausente na votação',SEM_VOTO:'Sem voto'};
+let R=null, P='', cache={};
+
+const foto=v=>`<span class="foto">${v.foto?`<img src="${esc(v.foto)}" alt="" loading="lazy" onerror="this.remove()">`:''}${esc(ini(v.nome))}</span>`;
+const nvotos=v=>Object.values(v.votos).reduce((a,b)=>a+b,0);
+
+function cartao(v){
+  return `<li><button class="ficha" data-id="${v.id}">${foto(v)}<b>${esc(v.nome)}</b><small>${esc(v.partido||'')}${v.cargo&&v.cargo!=='Parlamentar'?' · '+esc(v.cargo):''}</small>
+  <span class="nums"><span>Presença <strong>${n(v.presente)} de ${n(v.sessoes)}</strong></span><span>Propostas <strong>${n(v.props)}</strong></span><span>Votos <strong>${n(nvotos(v))}</strong></span></span></button></li>`;
+}
+function lista(){
+  const q=$('#q').value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const ok=v=>!q||(v.nome+' '+v.civil+' '+v.partido).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q);
+  const a=R.vereadores.filter(v=>v.ativo&&ok(v)), o=R.vereadores.filter(v=>!v.ativo&&ok(v));
+  $('#ativos').innerHTML=a.map(cartao).join('')||'<li class="nota">Nenhum vereador encontrado com esse nome.</li>';
+  $('#outros').innerHTML=o.map(cartao).join('');
+  $('#tit-sup').hidden=!o.length;
+}
+
+async function dados(id){
+  if(!cache[id]) cache[id]=await (await fetch(`dados/v${id}.json`)).json();
+  return cache[id];
+}
+
+const linkProp=id=>`${P}/proposicoes/detalhe/${id}`;
+const linkSessao=id=>`${P}/sessoes/plenarias/detalhe/${id}`;
+
+function paginada(el,itens,render,tam=30){
+  let k=0;
+  const mostra=()=>{
+    const ul=el.querySelector('.itens'); ul.insertAdjacentHTML('beforeend',itens.slice(k,k+tam).map(render).join('')); k+=tam;
+    const b=el.querySelector('.mais'); b.hidden=k>=itens.length; b.textContent=`Mostrar mais (${n(itens.length-k)} restantes)`;
+  };
+  el.innerHTML=itens.length?'<ul class="itens"></ul><button class="mais"></button>':'<p class="nota">Nada nesta lista.</p>';
+  if(itens.length){el.querySelector('.mais').onclick=mostra;mostra();}
+}
+
+async function abre(id){
+  const v=R.vereadores.find(x=>String(x.id)===String(id)); if(!v){fecha();return}
+  $('#lista').hidden=true; const F=$('#ficha'); F.hidden=false;
+  F.innerHTML=`<button class="volta">← Todos os vereadores</button><p class="nota">Carregando a ficha…</p>`;
+  F.querySelector('.volta').onclick=()=>{location.hash='';};
+  window.scrollTo(0,0);
+  const d=await dados(v.id);
+  const pct=v.sessoes?Math.round(100*v.presente/v.sessoes):0;
+  const faltas=d.pres.filter(x=>!x[3]);
+  const tv=nvotos(v);
+  F.innerHTML=`<button class="volta">← Todos os vereadores</button>
+  <div class="cab">${foto(v)}<div><h2>${esc(v.nome)}</h2><p>${esc(v.civil)} · ${esc(v.partido||'')}${v.cargo&&v.cargo!=='Parlamentar'?' · '+esc(v.cargo):''}${v.ativo?'':' · fora do cargo hoje'}</p></div></div>
+
+  <div class="bloco"><h3>Presença nas sessões</h3>
+    <div class="grande">${n(v.presente)} de ${n(v.sessoes)}</div>
+    <div class="barra" role="img" aria-label="${pct}% de presença"><i style="width:${pct}%"></i></div>
+    <p class="nota">Sessões ordinárias e extraordinárias com lista de presença registrada, enquanto ele estava no cargo, de ${dt(R.periodo[0])} a ${dt(R.periodo[1])}.</p>
+    <div class="chips"><button class="chip" aria-pressed="true" data-p="f">Ausências<em>${n(faltas.length)}</em></button><button class="chip" aria-pressed="false" data-p="t">Todas as sessões<em>${n(d.pres.length)}</em></button></div>
+    <div id="l-pres"></div></div>
+
+  <div class="bloco"><h3>Como votou</h3>
+    <p class="nota">${n(tv)} votações nominais registradas no sistema. Toque para filtrar.</p>
+    <div class="chips" id="c-voto"><button class="chip" aria-pressed="true" data-v="">Todas<em>${n(tv)}</em></button>${Object.keys(VOTO).filter(k=>v.votos[k]).map(k=>`<button class="chip" aria-pressed="false" data-v="${k}">${VOTO[k]}<em>${n(v.votos[k])}</em></button>`).join('')}</div>
+    ${v.votos.SEM_VOTO>20?'<p class="nota">Como presidente da Câmara, ele só vota para desempatar.</p>':''}
+    <div id="l-voto"></div></div>
+
+  <div class="bloco"><h3>Propostas apresentadas</h3>
+    <div class="grande">${n(v.props)}</div>
+    <p class="nota">Documentos em que aparece como autor ou coautor, pelo tipo oficial. Toque num tipo para ler um por um.</p>
+    <div class="chips" id="c-prop">${R.grupos.filter(([k])=>v.grupos[k]).map(([k,nome],i)=>`<button class="chip" aria-pressed="${i===0}" data-g="${k}">${esc(nome)}<em>${n(v.grupos[k])}</em></button>`).join('')}</div>
+    <div id="l-prop"></div></div>`;
+  F.querySelector('.volta').onclick=()=>{location.hash='';};
+
+  const rPres=x=>`<li><div class="t"><a href="${linkSessao(x[0])}">${esc(x[1])}</a></div><div class="m">${dt(x[2])} · ${x[3]?'presente':'ausente'}</div></li>`;
+  const pres=t=>paginada(F.querySelector('#l-pres'),t==='f'?faltas:d.pres,rPres);
+  F.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{F.querySelectorAll('[data-p]').forEach(c=>c.setAttribute('aria-pressed',c===b));pres(b.dataset.p)});
+  pres('f');
+
+  const rVoto=x=>`<li><div class="t">${x[2]?`<a href="${linkProp(x[2])}">${esc(x[3])}</a>`:esc(x[3])} <span class="voto ${esc(x[6])}">${VOTO[x[6]]||esc(x[6])}</span></div>${x[4]?`<div class="d">${esc(x[4])}</div>`:''}<div class="m">${dt(x[1])} · resultado: ${esc(x[5]||'não informado')} · <a href="${linkSessao(x[0])}">sessão</a></div></li>`;
+  const votos=k=>paginada(F.querySelector('#l-voto'),k?d.votos.filter(x=>x[6]===k):d.votos,rVoto);
+  F.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{F.querySelectorAll('[data-v]').forEach(c=>c.setAttribute('aria-pressed',c===b));votos(b.dataset.v)});
+  votos('');
+
+  const rProp=x=>`<li><div class="t"><a href="${linkProp(x[0])}">${esc(x[1])}</a>${x[6]?' <span class="voto">coautoria</span>':''}</div><div class="d">${esc(x[2])}</div><div class="m">${dt(x[3])}${x[4]?' · '+esc(x[4]):''}</div></li>`;
+  const props=g=>paginada(F.querySelector('#l-prop'),d.props.filter(x=>x[5]===g),rProp);
+  F.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{F.querySelectorAll('[data-g]').forEach(c=>c.setAttribute('aria-pressed',c===b));props(b.dataset.g)});
+  const g0=F.querySelector('[data-g]'); if(g0) props(g0.dataset.g); else F.querySelector('#l-prop').innerHTML='<p class="nota">Nenhuma proposta registrada no período.</p>';
+}
+function fecha(){$('#ficha').hidden=true;$('#lista').hidden=false;}
+function rota(){const m=location.hash.match(/^#v(\d+)$/); if(m) abre(m[1]); else fecha();}
+
+$('#q').addEventListener('input',lista);
+document.addEventListener('click',e=>{const b=e.target.closest('.ficha'); if(b) location.hash='v'+b.dataset.id;});
+window.addEventListener('hashchange',rota);
+
+fetch('dados/resumo.json').then(r=>r.json()).then(r=>{
+  R=r; P=r.portal;
+  const at=new Date(r.atualizado);
+  $('#meta').innerHTML=`Dados de ${dt(r.periodo[0])} a ${dt(r.periodo[1])} · ${n(r.sessoes)} sessões · ${n(r.totalProps)} documentos · atualizado em ${at.toLocaleDateString('pt-BR')} às ${at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · <a href="#como-ler">como ler</a>`;
+  lista(); rota();
+}).catch(()=>{$('#meta').textContent='Não foi possível carregar os dados agora. Tente de novo em alguns minutos.';});
+}
+</script>
+</body>
+</html>
