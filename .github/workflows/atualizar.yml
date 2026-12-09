@@ -34,9 +34,14 @@ jobs:
 
       - name: Guardar a coleta nova no repositório
         if: steps.coleta.outcome == 'success'
+        continue-on-error: true   # se não conseguir guardar, publica o site mesmo assim
         run: |
           git config user.name "robo-do-radar"
           git config user.email "robo-do-radar@users.noreply.github.com"
+          cp dados/bruto.json "$RUNNER_TEMP/novo.json"
+          git fetch origin main
+          git reset --hard origin/main          # pega o que foi mudado no repositório durante a coleta
+          cp "$RUNNER_TEMP/novo.json" dados/bruto.json
           git add dados/bruto.json
           git diff --cached --quiet || git commit -m "Dados atualizados em $(date -u +%F)"
           git push
