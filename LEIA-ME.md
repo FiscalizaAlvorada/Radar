@@ -18,3 +18,19 @@ a presença, os votos e as propostas de cada vereador.
     cd site && python -m http.server
 
 Baseado no manual "Como criar o Radar da sua cidade" (radarptlandia.org).
+
+## Gastos (atualização mensal, feita por você)
+O Portal da Transparência da Câmara bloqueia robôs, então os gastos não são
+coletados automaticamente. Uma vez por mês, depois que a folha do mês é publicada:
+
+1. No Portal da Transparência (camaraalvorada.atende.net), abra cada tabela,
+   escolha o mês ou o ano e clique em Consultar:
+   - Pessoal > Funcionário x Lotação (mês mais recente)
+   - Pessoal > Relação Funcionário x Pagamentos (mesmo mês)
+   - Despesas > Despesas com Diárias (ano atual)
+2. Exporte cada uma em .xls (ícone no rodapé da tabela).
+3. No GitHub, abra a pasta `gastos/`, clique em Add file > Upload files e
+   envie os três arquivos. O nome não importa: o robô reconhece cada planilha
+   pelo título dentro dela e usa sempre o mês mais recente.
+   Para não acumular, apague as planilhas de lotação e folha dos meses antigos.
+4. O robô gera a parte de gastos e republica o site sozinho.
