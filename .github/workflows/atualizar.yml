@@ -30,7 +30,7 @@ jobs:
       - name: Coletar dados na Câmara
         id: coleta
         continue-on-error: true   # se falhar, publica a última versão boa
-        run: python coletar.py
+        run: python -u coletar.py
 
       - name: Guardar a coleta nova no repositório
         if: steps.coleta.outcome == 'success'
