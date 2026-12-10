@@ -34,3 +34,12 @@ coletados automaticamente. Uma vez por mês, depois que a folha do mês é publi
    pelo título dentro dela e usa sempre o mês mais recente.
    Para não acumular, apague as planilhas de lotação e folha dos meses antigos.
 4. O robô gera a parte de gastos e republica o site sozinho.
+
+## Mapa de pedidos por bairro
+- `gerar_mapa.py` lê os pedidos de providência da coleta diária e liga cada um a
+  rua, bairro e tema, pelo texto do pedido (regras no começo do arquivo).
+- `dados/mapa-alvorada.json` tem os contornos de Alvorada e dos bairros, tirados
+  do OpenStreetMap (© colaboradores do OpenStreetMap, licença ODbL). É fixo:
+  só precisa mudar se alguém melhorar os contornos no OpenStreetMap.
+- Bairro novo que apareça nos pedidos e não esteja na lista BAIRROS do
+  `gerar_mapa.py` fica como "sem bairro identificado" até ser incluído.

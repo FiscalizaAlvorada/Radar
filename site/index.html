@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radar da Câmara de Alvorada</title>
-<meta name="claude:search" content="Site cívico que mostra, só com dados oficiais da Câmara Municipal, quanto custa a Câmara (folha, gabinetes, diárias) e o que cada vereador faz: presença nas sessões, como votou e quais propostas apresentou. O morador escolhe um vereador num quadro de fichas e abre a ficha com listas e links para a fonte oficial. Fundo branco, pensado para celular, parecido com um boletim público de transparência.">
+<meta name="claude:search" content="Site cívico que mostra, só com dados oficiais da Câmara Municipal, quanto custa a Câmara (folha, gabinetes, diárias), um mapa de pedidos por bairro com busca por rua e o que cada vereador faz: presença nas sessões, como votou e quais propostas apresentou. O morador escolhe um vereador num quadro de fichas e abre a ficha com listas e links para a fonte oficial. Fundo branco, pensado para celular, parecido com um boletim público de transparência.">
 <meta name="description" content="Presença, votos e propostas de cada vereador de Alvorada (RS), só com dados oficiais da Câmara.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
@@ -40,7 +40,7 @@ button,input,select{font:inherit;font-size:16px}
   <h1>Radar da Câmara de Alvorada</h1>
   <p>Quanto custa a Câmara e o que cada vereador faz, só com dados oficiais: gastos com gabinetes e diárias, presença nas sessões, votos e propostas. Sem nota e sem opinião.</p>
   <div class="meta" id="meta">Carregando dados oficiais…</div>
-  <nav class="atalhos" aria-label="Seções"><a href="#taxi" id="at-gastos" hidden>Gastos e diárias</a><a href="#lista">Vereadores</a><a href="#como-ler">Como ler</a></nav>
+  <nav class="atalhos" aria-label="Seções"><a href="#taxi" id="at-gastos" hidden>Gastos e diárias</a><a href="#mapa" id="at-mapa" hidden>Pedidos por rua e bairro</a><a href="#lista">Vereadores</a><a href="#como-ler">Como ler</a></nav>
 </header>
 
 <style>
@@ -102,6 +102,57 @@ button,input,select{font:inherit;font-size:16px}
     </div>
     <p class="nota" id="g-fim"></p>
   </div>
+</section>
+
+<style>
+.mapa{padding-top:28px;padding-bottom:30px;border-top:1px solid var(--line)}
+#mp-temas{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}#mp-temas .chip{flex:none}
+.mapa h2{font-size:clamp(24px,4.5vw,32px);margin-bottom:6px}
+.mp-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:12px;align-items:start}
+@media(max-width:820px){.mp-grid{grid-template-columns:minmax(0,1fr)}}
+.mp-svg{width:100%;height:auto;display:block;background:#fbfbfc;border:1px solid var(--line);border-radius:14px}
+.mp-svg .cid{fill:#f1f1f4;stroke:#9a9aa6;stroke-width:2}
+.mp-svg .rg{stroke:#fff;stroke-width:2;cursor:pointer;transition:fill .2s}
+.mp-svg .rg.fundo{stroke:#c9c9d1;stroke-dasharray:6 5}
+.mp-svg .rg:hover{stroke:var(--ink)}
+.mp-svg .rg.sel{stroke:var(--ink);stroke-width:4}
+.mp-svg text{font:600 20px "Source Sans 3",sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px;pointer-events:none;text-anchor:middle}
+.mp-svg text.n{font:800 28px "Libre Franklin",sans-serif}
+.escala{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin:8px 0}
+.escala i{display:inline-block;width:26px;height:12px;border-radius:3px}
+.mp-painel{border:1px solid var(--line);border-radius:14px;padding:16px}
+.mp-painel h3{font-size:22px;margin-bottom:2px}
+.barras{list-style:none;margin:8px 0 14px;padding:0}
+.barras li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;padding:4px 0}
+.barras li b{font-variant-numeric:tabular-nums}
+.barras li span.br{grid-column:1/-1;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.barras li span.br i{display:block;height:100%;background:var(--sun)}
+.mp-busca{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.mp-busca input{flex:1 1 260px;min-height:48px;padding:0 14px;border:2px solid var(--sun);border-radius:10px}
+.grupo-rua{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+.grupo-rua summary{cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;min-height:44px}
+.grupo-rua summary b{font-size:17px}
+.grupo-rua .itens{padding:0 14px}
+.volta-tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:#fdecec;color:var(--no)}
+.semc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+</style>
+<section class="mapa wrap" id="mapa" hidden>
+  <h2>Pedidos por bairro</h2>
+  <p class="nota" id="mp-intro"></p>
+  <div class="mp-busca"><input id="mp-q" type="search" placeholder="Digite sua rua ou bairro (ex.: Hermínio Machado)" aria-label="Procurar rua ou bairro"></div>
+  <div id="mp-res"></div>
+  <div class="chips" id="mp-temas" aria-label="Filtrar o mapa por tema"></div>
+  <div class="mp-grid">
+    <div><svg class="mp-svg" id="mp-svg" role="img" aria-label="Mapa de Alvorada com a quantidade de pedidos por região"></svg><div class="escala" id="mp-escala"></div>
+      <p class="nota" id="mp-fonte"></p></div>
+    <div class="mp-painel" id="mp-painel"></div>
+  </div>
+  <h3 style="margin-top:22px;font-size:20px">Bairros citados que não têm contorno no mapa aberto</h3>
+  <p class="nota">Toque para ver os pedidos de cada um.</p>
+  <div class="semc" id="mp-semc"></div>
+  <h3 style="margin-top:22px;font-size:20px">Problemas que voltam</h3>
+  <p class="nota">Mesmo tipo de pedido, na mesma rua, feito 3 vezes ou mais. Pedido repetido não prova que a Prefeitura deixou de atender, e ruas longas recebem mais pedidos. Os números de casa estão no texto de cada pedido.</p>
+  <div id="mp-voltam"></div>
 </section>
 
 <style>
@@ -234,7 +285,7 @@ function paginada(el,itens,render,tam=30){
 
 async function abre(id){
   const v=R.vereadores.find(x=>String(x.id)===String(id)); if(!v){fecha();return}
-  $('#lista').hidden=true; $('#gastos').hidden=true; $('#taxi').hidden=true; const F=$('#ficha'); F.hidden=false;
+  $('#lista').hidden=true; $('#gastos').hidden=true; $('#taxi').hidden=true; $('#mapa').hidden=true; const F=$('#ficha'); F.hidden=false;
   F.innerHTML=`<button class="volta">← Todos os vereadores</button><p class="nota">Carregando a ficha…</p>`;
   F.querySelector('.volta').onclick=()=>{location.hash='';};
   window.scrollTo(0,0);
@@ -357,16 +408,94 @@ function painelGastos(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.rk button[data-v]'); if(b) location.hash='v'+b.dataset.v;});
 
-function fecha(){$('#ficha').hidden=true;$('#lista').hidden=false;if(G){$('#gastos').hidden=false;$('#taxi').hidden=false;}}
+let M=null, PED=null, carregandoPed=null;
+const CORES=['#fde6d6','#f8c7a6','#f19c6c','#e5703c','#c9400c'];
+const semAc=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const autorNome=s=>String(s||'').replace(/^\s*(VEREADORA?|VER\.)\s+/i,'').toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Da|Do|Dos|Das)\b/g,w=>w.toLowerCase());
+const barras=(lista,fmt)=>{const mx=Math.max(1,...lista.map(x=>x[1]));return `<ul class="barras">${lista.map(([k,v])=>`<li><span>${esc(fmt?fmt(k):k)}</span><b>${n(v)}</b><span class="br"><i style="width:${100*v/mx}%"></i></span></li>`).join('')}</ul>`};
+const linhaPed=x=>`<li><div class="t"><a href="${linkProp(x[0])}">${esc(x[3]||'Endereço não identificado')}</a> <span class="voto">${esc(x[4])}</span></div><div class="d">${esc(x[6])}</div><div class="m">${dt(x[1])} · ${esc(x[5].map(autorNome).join(', '))}${x[2]?' · '+esc(x[2]):''}</div></li>`;
+
+async function pedidos(){
+  if(PED) return PED;
+  if(!carregandoPed) carregandoPed=fetch('dados/pedidos.json').then(r=>r.json()).then(j=>PED=j);
+  return carregandoPed;
+}
+
+function painelMapa(){
+  if(!M) return;
+  $('#mapa').hidden=false; $('#at-mapa').hidden=false;
+  $('#mp-intro').innerHTML=`${n(M.total)} pedidos de providência feitos pelos vereadores desde ${dt(R.periodo[0])}. Um pedido de providência é quando o vereador pede à Prefeitura para resolver algo, como trocar uma lâmpada ou tapar um buraco. ${Math.round(100*M.comBairro/M.total)}% citam o bairro; ${Math.round(100*M.noMapa/M.total)}% puderam ser colocados no mapa. Toque numa região ou procure sua rua.`;
+  const [, , W, H]=M.viewBox.split(' ').map(Number);
+  let tema='', sel=null;
+  const valor=r=>tema?((r.temas.find(t=>t[0]===tema)||[0,0])[1]):r.total;
+  const desenha=()=>{
+    const vals=M.regioes.filter(r=>!r.fundo).map(valor).filter(v=>v>0).sort((a,b)=>a-b);
+    const corte=k=>vals[Math.min(vals.length-1,Math.floor(vals.length*k/5))]||0;
+    const lim=[1,2,3,4].map(corte);
+    const cor=v=>v<=0?'#f1f1f4':CORES[lim.filter(l=>v>=l).length];
+    $('#mp-svg').setAttribute('viewBox',M.viewBox);
+    $('#mp-svg').innerHTML=`<path class="cid" d="${M.cidade}"/>`+M.regioes.map((r,i)=>`<path class="rg${r.fundo?' fundo':''}${sel===i?' sel':''}" data-i="${i}" d="${r.d}" fill="${r.fundo?'#f6f6f8':cor(valor(r))}"><title>${esc(r.nome)}: ${n(valor(r))} pedidos</title></path>`).join('')
+      +M.regioes.map(r=>r.fundo?'':`${(()=>{const ls=r.nome.split(' / ');const y0=r.c[1]-6-(ls.length-1)*20;return ls.map((l,k)=>`<text x="${r.c[0]}" y="${y0+k*20}">${esc(l)}${k<ls.length-1?' /':''}</text>`).join('')+(valor(r)?`<text class="n" x="${r.c[0]}" y="${r.c[1]+22}">${n(valor(r))}</text>`:'')})()}`).join('');
+    $('#mp-escala').innerHTML=`Menos <i style="background:${CORES[0]}"></i><i style="background:${CORES[1]}"></i><i style="background:${CORES[2]}"></i><i style="background:${CORES[3]}"></i><i style="background:${CORES[4]}"></i> Mais pedidos${tema?' de '+esc(tema.toLowerCase()):''}`;
+  };
+  const painel=()=>{
+    const P=$('#mp-painel');
+    if(sel===null){
+      P.innerHTML=`<h3>Alvorada inteira</h3><p class="nota">${n(M.total)} pedidos. Toque numa região do mapa para ver os detalhes.</p><b>Do que mais se pede</b>${barras(M.temas)}<b>Bairros com mais pedidos</b>${barras(M.regioes.flatMap(r=>r.bairros).concat(M.semContorno).sort((a,b)=>b[1]-a[1]).slice(0,8))}`;
+      return;
+    }
+    const r=M.regioes[sel];
+    P.innerHTML=`<h3>${esc(r.nome)}</h3><p class="nota">${n(r.total)} pedidos${r.bairros.length>1?' · inclui '+r.bairros.map(b=>esc(b[0])+' ('+n(b[1])+')').join(', '):''}</p>
+      ${r.total?`<b>Do que mais se pede</b>${barras(r.temas)}<b>Ruas mais citadas</b>${barras(r.ruas)}<b>Quem mais pediu</b>${barras(r.autores,autorNome)}<button class="ver-mais" id="mp-ver">Ler os ${n(r.total)} pedidos</button><div id="mp-lista"></div>`:'<p class="nota">Nenhum pedido citou um bairro desta região.</p>'}
+      <p><button class="ver-mais" id="mp-tudo">Ver Alvorada inteira</button></p>`;
+    const nomes=new Set(r.bairros.map(b=>b[0]));
+    const v=P.querySelector('#mp-ver'); if(v) v.onclick=async()=>{v.textContent='Carregando…';const p=await pedidos();v.remove();paginada(P.querySelector('#mp-lista'),p.filter(x=>nomes.has(x[2])),linhaPed,20);};
+    P.querySelector('#mp-tudo').onclick=()=>{sel=null;desenha();painel();};
+  };
+  $('#mp-svg').onclick=e=>{const p=e.target.closest('.rg'); if(!p) return; sel=+p.dataset.i; desenha(); painel(); if(innerWidth<820) $('#mp-painel').scrollIntoView({behavior:'smooth',block:'start'});};
+  $('#mp-temas').innerHTML=[['',M.total]].concat(M.temas).map(([t,v],i)=>`<button class="chip" aria-pressed="${i===0}" data-t="${esc(t)}">${t?esc(t):'Todos os pedidos'}<em>${n(v)}</em></button>`).join('');
+  $('#mp-temas').onclick=e=>{const b=e.target.closest('[data-t]'); if(!b) return; tema=b.dataset.t; $('#mp-temas').querySelectorAll('[data-t]').forEach(c=>c.setAttribute('aria-pressed',c===b)); desenha();};
+  $('#mp-fonte').innerHTML=`Contornos: © colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Algumas regiões aparecem juntas porque assim estão no mapa aberto. O bairro de cada pedido é o nome que aparece no texto do pedido.`;
+  $('#mp-semc').innerHTML=M.semContorno.map(([b,v])=>`<button class="chip" data-b="${esc(b)}">${esc(b)}<em>${n(v)}</em></button>`).join('');
+  $('#mp-semc').onclick=async e=>{const b=e.target.closest('[data-b]'); if(!b) return; $('#mp-q').value=b.dataset.b; busca(); $('#mp-q').scrollIntoView({behavior:'smooth',block:'start'});};
+  // problemas que voltam
+  const rV=v=>`<details class="grupo-rua"><summary><b>${esc(v.rua)}</b><span class="volta-tag">${esc(v.tema)}: ${n(v.n)} pedidos</span><span class="nota" style="margin:0">${v.bairro?esc(v.bairro)+' · ':''}de ${dt(v.datas[0])} a ${dt(v.datas[v.datas.length-1])}</span></summary>
+    <div style="padding:0 14px 12px"><p class="nota">Pedido por: ${v.autores.map(([a,k])=>esc(autorNome(a))+' ('+n(k)+')').join(', ')}</p><p class="nota">Datas: ${v.datas.map((d,k)=>`<a href="${linkProp(v.ids[k])}">${dt(d)}</a>`).join(', ')}</p></div></details>`;
+  let qv=10; const mostraV=()=>{$('#mp-voltam').innerHTML=M.voltam.slice(0,qv).map(rV).join('')+(qv<M.voltam.length?`<button class="ver-mais" id="mp-vm">Ver mais (${n(M.nVoltam-qv)} restantes)</button>`:'');const b=$('#mp-vm'); if(b) b.onclick=()=>{qv+=20;mostraV();};};
+  mostraV();
+  desenha(); painel();
+}
+
+async function busca(){
+  const q=semAc($('#mp-q').value.trim()).replace(/^(rua|avenida|av\.?|travessa|tv\.?|bairro)\s+/,'');
+  const out=$('#mp-res');
+  if(q.length<3){out.innerHTML='';return;}
+  out.innerHTML='<p class="nota">Carregando os pedidos…</p>';
+  const p=await pedidos();
+  const achados=p.filter(x=>semAc(x[3]).includes(q)||semAc(x[2]).includes(q)||semAc(x[6]).includes(q));
+  if(!achados.length){out.innerHTML=`<p class="nota">Nenhum pedido encontrado para “${esc($('#mp-q').value)}”. Tente só uma parte do nome, sem “Rua” ou “Avenida”.</p>`;return;}
+  const grupos={}; achados.forEach(x=>{const k=x[3]?semAc(x[3]):'~'+x[2]; (grupos[k]=grupos[k]||[]).push(x);});
+  const lista=Object.values(grupos).sort((a,b)=>b.length-a.length);
+  out.innerHTML=`<p class="nota">${n(achados.length)} pedidos em ${n(lista.length)} ${lista.length===1?'endereço':'endereços'}.</p>`+lista.slice(0,30).map((g,i)=>{
+    const temas={}; g.forEach(x=>temas[x[4]]=(temas[x[4]]||0)+1);
+    const volta=Object.entries(temas).filter(([t,v])=>v>=3&&t!=='Outros'&&t!=='Sem descrição no resumo');
+    return `<details class="grupo-rua"${i===0?' open':''}><summary><b>${esc(g[0][3]||'Rua não identificada'+(g[0][2]?' · '+g[0][2]:''))}</b><span class="nota" style="margin:0">${n(g.length)} ${g.length===1?'pedido':'pedidos'}${g[0][2]&&g[0][3]?' · '+esc(g[0][2]):''}</span>${volta.map(([t,v])=>`<span class="volta-tag">${esc(t)}: ${n(v)}×</span>`).join(' ')}</summary><ul class="itens">${g.slice(0,50).map(linhaPed).join('')}</ul></details>`;
+  }).join('')+(lista.length>30?`<p class="nota">Mostrando os 30 endereços com mais pedidos. Escreva mais do nome para afinar a busca.</p>`:'')
+  +'<p class="nota">Pedido repetido não prova que a Prefeitura deixou de atender.</p>';
+}
+{let tb; $('#mp-q').addEventListener('input',()=>{clearTimeout(tb);tb=setTimeout(busca,300);});}
+
+function fecha(){$('#ficha').hidden=true;$('#lista').hidden=false;if(G){$('#gastos').hidden=false;$('#taxi').hidden=false;}if(M)$('#mapa').hidden=false;}
 function rota(){const m=location.hash.match(/^#v(\d+)$/); if(m) abre(m[1]); else fecha();}
 
 $('#q').addEventListener('input',lista);
 document.addEventListener('click',e=>{const b=e.target.closest('.ficha'); if(b) location.hash='v'+b.dataset.id;});
 window.addEventListener('hashchange',rota);
 
-Promise.all([fetch('dados/resumo.json').then(r=>r.json()),fetch('dados/gastos.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([r,g])=>{
-  R=r; P=r.portal; G=g;
+Promise.all([fetch('dados/resumo.json').then(r=>r.json()),fetch('dados/gastos.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('dados/mapa.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([r,g,m])=>{
+  R=r; P=r.portal; G=g; M=m;
   try{painelGastos();}catch(e){$('#gastos').hidden=true;$('#taxi').hidden=true;}
+  try{painelMapa();}catch(e){$('#mapa').hidden=true;console.error(e);}
   const at=new Date(r.atualizado);
   $('#meta').innerHTML=`Dados de ${dt(r.periodo[0])} a ${dt(r.periodo[1])} · ${n(r.sessoes)} sessões · ${n(r.totalProps)} documentos · atualizado em ${at.toLocaleDateString('pt-BR')} às ${at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · <a href="#como-ler">como ler</a>`;
   lista(); rota();
