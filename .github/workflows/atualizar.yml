@@ -47,10 +47,11 @@ jobs:
           git push
 
       - name: Gerar os arquivos do site
-                run: |
+        run: |
           python gerar.py
           pip install --quiet xlrd==2.0.1
           python gerar_gastos.py
+          python gerar_mapa.py
 
       - uses: actions/upload-pages-artifact@v3
         with:
