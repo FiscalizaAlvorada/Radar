@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar da Câmara de Alvorada</title>
+<meta name="claude:search" content="Site cívico do Fiscaliza Alvorada que mostra, só com dados oficiais da Câmara Municipal, quanto custa a Câmara (folha, gabinetes, diárias) um mapa de pedidos por bairro com busca por rua e o que cada vereador faz: presença nas sessões, como votou e quais propostas apresentou. O morador escolhe um vereador num quadro de fichas e abre a ficha com listas e links para a fonte oficial. Fundo branco, organizado em abas, pensado para celular, parecido com um boletim público de transparência.">
+<meta name="description" content="Radar da Câmara de Alvorada (RS), uma iniciativa do Fiscaliza Alvorada: gastos, presença, votos e propostas dos vereadores, só com dados oficiais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: boletim público, sóbrio e claro, para o morador comum no celular
+   IDEA: o quadro de avisos da Câmara — uma ficha por vereador, cada número com a sua fonte
+   PICTURE: o próprio quadro de fichas, logo abaixo do título
+   COLOUR and TYPE: branco, tinta quase preta, laranja do amanhecer (Alvorada); Libre Franklin + Source Sans 3
+   LAYOUT: coluna única até 1100px; fichas em grade que vira lista no celular */
+:root{color-scheme:light;--bg:#fff;--ink:#16161a;--mut:#5b5b66;--line:#e4e4ea;--sun:#d9480f;--sunbg:#fff1e8;--ok:#2b8a3e;--no:#c92a2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Franklin",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+a{color:var(--sun);text-underline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@keyframes surge{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cresce{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.entra{animation:surge .35s ease-out both}
+.entra .grade>li,.entra .atal>a,.entra .rk>li,.entra .kpi,.entra .ritmo>div,.entra .trio>div{animation:surge .45s ease-out both;animation-delay:calc(var(--i,0) * 40ms)}
+.entra .rk .br i,.entra .rank .comp i b,.entra .barras .br i,.entra .barra i,.entra .pilha i,.mp-painel .barras .br i{transform-origin:left center;animation:cresce .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 40ms + .1s)}
+.entra .pilha i{animation-delay:calc(var(--i,0) * 90ms + .15s)}
+.ficha,.rank>li,.kpi,.grupo-rua,.chip{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
+.ficha:hover,.rank>li:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,20,30,.08)}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(120,50,10,.08)}
+.chip:hover{border-color:var(--sun)}
+details[open]>.conta,details[open]>ul,details[open]>div,details[open]>table{animation:surge .25s ease-out}
+.mp-svg .rg{transition:fill .3s,opacity .2s}
+.mp-svg:has(.rg:hover) .rg:not(:hover):not(.fundo){opacity:.55}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-top:6px solid var(--sun);padding-top:28px;padding-bottom:18px}
+.top h1{font-size:clamp(30px,6vw,46px);font-weight:800}
+.top p{margin:10px 0 0;color:var(--mut);max-width:62ch}
+.top .selo{margin:8px 0 0;display:inline-block;line-height:1.4;padding:5px 12px;border-radius:16px;background:var(--sunbg);color:#7c2d12;font-size:15px}
+.top .selo a{color:inherit;text-decoration:none}
+.top .selo a:hover{text-decoration:underline}
+.meta{font-size:14px;color:var(--mut);margin-top:10px}
+.busca{margin:18px 0 6px;display:flex;gap:10px;flex-wrap:wrap}
+.busca input{flex:1 1 240px;min-height:46px;padding:0 14px;border:2px solid var(--line);border-radius:10px}
+.busca input:focus{border-color:var(--sun);outline:none}
+</style>
+<header class="wrap top">
+  <h1><a href="#inicio" style="color:inherit;text-decoration:none">Radar da Câmara de Alvorada</a></h1>
+  <p class="selo">Uma iniciativa do <a href="https://www.instagram.com/fiscalizaalvorada/"><b>Fiscaliza Alvorada</b> · @fiscalizaalvorada</a></p>
+  <p>Quanto custa a Câmara e o que cada vereador faz, só com dados oficiais: gastos com gabinetes e diárias, presença nas sessões, votos e propostas. Sem nota e sem opinião.</p>
+  <div class="meta" id="meta">Carregando dados oficiais…</div>
+</header>
+
+<style>
+.abas{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.abas .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.abas .wrap::-webkit-scrollbar{display:none}
+.abas a{flex:none;min-height:50px;display:inline-flex;align-items:center;padding:0 14px;color:var(--mut);text-decoration:none;font:600 16px "Libre Franklin",sans-serif;border-bottom:3px solid transparent;white-space:nowrap}
+.abas a:hover{color:var(--ink)}
+.abas a.home{gap:6px}
+.abas a[aria-current=page]{color:var(--ink);border-bottom-color:var(--sun)}
+.taxi{border-top:0}
+.gastos{background:var(--sunbg);margin-top:18px;padding:26px 0 30px}
+.gastos h2{font-size:clamp(24px,4.5vw,32px);margin-bottom:6px}
+.gastos .nota{color:#5b4636}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:16px 0}
+.kpi{background:#fff;border-radius:14px;padding:14px 16px}
+.kpi span{display:block;font-size:14px;color:var(--mut)}
+.kpi b{display:block;font:800 clamp(24px,5vw,30px)/1.15 "Libre Franklin",sans-serif;margin:4px 0;white-space:nowrap}
+.kpi a{font-size:14px}
+.pilha{display:flex;gap:3px;height:30px;margin:12px 0 8px}
+.pilha i{display:block;height:100%;border-radius:6px;cursor:pointer;transition:opacity .2s,transform .2s,filter .2s;outline-offset:2px}
+.pilha i:first-child{border-radius:8px 6px 6px 8px}
+.pilha.foco i{opacity:.22}.pilha.foco i.on{opacity:1;transform:scaleY(1.18);filter:saturate(1.15)}
+.pinfo{min-height:48px;font-size:15px;margin:4px 0 10px;transition:opacity .2s}
+.pinfo b{font:800 22px "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums}
+.pinfo .pc{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:6px;background:var(--sunbg);color:#9a3412;font-weight:600}
+.leg{display:flex;flex-wrap:wrap;gap:6px 8px;font-size:14px;color:var(--mut);margin:0;padding:0;list-style:none}
+.leg li{padding:4px 10px;border-radius:16px;border:1px solid var(--line);cursor:pointer;transition:opacity .2s,border-color .2s,background .2s;min-height:32px;display:flex;align-items:center}
+.leg li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+.leg.foco li{opacity:.4}.leg.foco li.on{opacity:1;border-color:var(--ink);background:#fff}
+.paineis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:14px}
+.painel{background:#fff;border-radius:14px;padding:16px}
+.painel h3{font-size:19px;margin-bottom:4px}
+.rk{list-style:none;margin:10px 0 0;padding:0}
+.rk li button{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px;color:inherit}
+.rk li button:hover .nm{color:var(--sun)}
+.rk .ps{font:800 15px "Libre Franklin",sans-serif;color:var(--mut)}
+.rk .nm{font-weight:600}
+.rk .vl{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.rk .br{grid-column:2/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.rk .br i{display:block;height:100%;background:var(--sun)}
+.rk .dt{grid-column:2/-1;font-size:13px;color:var(--mut)}
+.taxi{background:#111114;color:#fff;padding:26px 0 24px;border-bottom:6px solid var(--sun)}
+.taxi .rot{font:600 clamp(16px,2.4vw,20px)/1.3 "Libre Franklin",sans-serif;color:#e9e9ef;margin:0;max-width:40ch}
+.taxi .rot em{font-style:normal;color:#ffb38a}
+.visor{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:clamp(2px,.5vw,5px);margin:14px 0 6px;font:800 clamp(30px,9.5vw,92px)/1 "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums;color:#ff8a4c;text-shadow:0 0 18px rgba(255,107,43,.45)}
+.visor .c{background:linear-gradient(#26262c,#1a1a1f 50%,#121215 50%,#1c1c21);border-radius:clamp(4px,.8vw,10px);padding:.08em .1em;min-width:.72em;text-align:center;box-shadow:inset 0 -2px 0 rgba(255,255,255,.06)}
+.visor .s{padding:0 .02em;color:#8a8a96;text-shadow:none}
+.visor .m{font-size:.55em;align-self:center;color:#e9e9ef;text-shadow:none;margin-right:.15em}
+.visor .c.ct{font-size:.62em;min-width:.75em;color:#ffb38a}
+.visor .c.vira{animation:vira .35s ease-out}
+@keyframes vira{from{transform:translateY(-18%);opacity:.35}to{transform:none;opacity:1}}
+.agora{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:12px 0 4px;padding:10px 14px;border-radius:12px;background:var(--sun);color:#fff;font:600 17px/1.3 "Source Sans 3",sans-serif}
+.agora strong{font:800 clamp(22px,4.5vw,30px) "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ritmo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:14px 0 6px;max-width:760px}
+.ritmo div{border:1px solid #34343c;border-radius:10px;padding:8px 12px}
+.ritmo span{display:block;font-size:14px;color:#b9b9c4}.ritmo strong{font:800 20px "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.taxi small{display:block;font-size:13px;color:#a9a9b4;margin-top:10px;max-width:75ch}
+.ver-mais{margin-top:10px;min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:10px;background:#fff;cursor:pointer}
+</style>
+<nav class="abas" aria-label="Seções do Radar"><div class="wrap"><a href="#inicio" id="at-inicio" class="home"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Início</a><a href="#gastos" id="at-gastos" hidden>Quanto custa</a><a href="#mapa" id="at-mapa" hidden>Pedidos por bairro</a><a href="#vereadores" id="at-ver">Vereadores</a><a href="#como-ler" id="at-ler">Como ler</a></div></nav>
+<section class="taxi" id="taxi" hidden aria-label="Contador estimado do custo da folha"><div class="wrap" id="g-cont"></div></section>
+<style>
+.inicio{padding-top:26px;padding-bottom:30px}
+.inicio h2{font-size:clamp(22px,4vw,28px);margin-bottom:12px}
+.atal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.atal a{display:block;border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none;transition:transform .18s,box-shadow .18s,border-color .18s}
+.atal a:hover{transform:translateY(-2px);border-color:var(--sun);box-shadow:0 8px 22px rgba(20,20,30,.08)}
+.atal span{display:block;font-size:14px;color:var(--mut)}
+.atal b{display:block;font:800 clamp(22px,4.5vw,28px)/1.15 "Libre Franklin",sans-serif;margin:6px 0;white-space:nowrap}
+.atal em{font-style:normal;color:var(--sun);font-weight:600;font-size:15px}
+.inic{margin-top:18px;border-radius:14px;padding:18px;background:var(--sunbg);display:grid;gap:6px}
+.inic strong{font:800 20px "Libre Franklin",sans-serif}
+.inic p{margin:0;max-width:70ch}
+</style>
+<section class="inicio wrap" id="inicio" hidden>
+  <h2>O que você encontra aqui</h2>
+  <div class="atal" id="in-atal"></div>
+  <div class="inic"><strong>Uma iniciativa do Fiscaliza Alvorada</strong>
+    <p>O Radar é feito pelo Fiscaliza Alvorada para qualquer morador acompanhar a Câmara de Vereadores. Usa só dados oficiais da Câmara, mostra a fonte de cada número e trata todos os vereadores com a mesma regra, sem nota e sem opinião.</p>
+    <p>Encontrou um erro ou quer sugerir algo? Fale com a gente no Instagram <a href="https://www.instagram.com/fiscalizaalvorada/">@fiscalizaalvorada</a>.</p></div>
+</section>
+<section class="gastos" id="gastos" hidden>
+  <div class="wrap">
+    <h2>Quanto custa a Câmara</h2>
+    <p class="nota" id="g-intro"></p>
+    <div class="kpis" id="g-kpis"></div>
+    <div class="painel"><h3>Para onde vai a folha de pagamento</h3><div class="pilha" id="g-pilha" role="list"></div><div class="pinfo" id="g-pinfo" aria-live="polite"></div><ul class="leg" id="g-leg"></ul></div>
+    <div class="paineis">
+      <div class="painel"><h3>Custo de cada gabinete por mês</h3><p class="nota">Subsídio do vereador mais o salário bruto da equipe lotada no gabinete. Toque num nome para abrir a ficha.</p><ol class="rk" id="g-gab"></ol><p class="nota" id="g-gab-nota"></p></div>
+      <div class="painel"><h3 id="g-d-tit">Quem mais recebeu diárias</h3><p class="nota">Diárias são pagas para viagens a serviço. Soma de todos os pagamentos do ano.</p><ol class="rk" id="g-dia"></ol><button class="ver-mais" id="g-dia-mais">Ver todos</button></div>
+    </div>
+    <p class="nota" id="g-fim"></p>
+  </div>
+</section>
+
+<style>
+.mapa{padding-top:28px;padding-bottom:30px;border-top:1px solid var(--line)}
+#mp-temas{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}#mp-temas .chip{flex:none}
+.mapa h2{font-size:clamp(24px,4.5vw,32px);margin-bottom:6px}
+.mp-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:12px;align-items:start}
+@media(max-width:820px){.mp-grid{grid-template-columns:minmax(0,1fr)}}
+.mp-svg{width:100%;height:auto;display:block;background:#fbfbfc;border:1px solid var(--line);border-radius:14px}
+.mp-svg .cid{fill:#f1f1f4;stroke:#9a9aa6;stroke-width:2}
+.mp-svg .rg{stroke:#fff;stroke-width:2;cursor:pointer;transition:fill .2s}
+.mp-svg .rg.fundo{stroke:#c9c9d1;stroke-dasharray:6 5}
+.mp-svg .rg:hover{stroke:var(--ink)}
+.mp-svg .rg.sel{stroke:var(--ink);stroke-width:4}
+.mp-svg text{font:600 20px "Source Sans 3",sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px;pointer-events:none;text-anchor:middle}
+.mp-svg text.n{font:800 28px "Libre Franklin",sans-serif}
+.escala{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin:8px 0}
+.escala i{display:inline-block;width:26px;height:12px;border-radius:3px}
+.mp-painel{border:1px solid var(--line);border-radius:14px;padding:16px}
+.mp-painel h3{font-size:22px;margin-bottom:2px}
+.barras{list-style:none;margin:8px 0 14px;padding:0}
+.barras li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;padding:4px 0}
+.barras li b{font-variant-numeric:tabular-nums}
+.barras li span.br{grid-column:1/-1;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.barras li span.br i{display:block;height:100%;background:var(--sun)}
+.mp-busca{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.mp-busca input{flex:1 1 260px;min-height:48px;padding:0 14px;border:2px solid var(--sun);border-radius:10px}
+.grupo-rua{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+.grupo-rua summary{cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;min-height:44px}
+.grupo-rua summary b{font-size:17px}
+.grupo-rua .itens{padding:0 14px}
+.volta-tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:#fdecec;color:var(--no)}
+.semc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+</style>
+<section class="mapa wrap" id="mapa" hidden>
+  <h2>Pedidos por bairro</h2>
+  <p class="nota" id="mp-intro"></p>
+  <div class="mp-busca"><input id="mp-q" type="search" placeholder="Digite sua rua ou bairro (ex.: Hermínio Machado)" aria-label="Procurar rua ou bairro"></div>
+  <div id="mp-res"></div>
+  <div class="chips" id="mp-temas" aria-label="Filtrar o mapa por tema"></div>
+  <div class="mp-grid">
+    <div><svg class="mp-svg" id="mp-svg" role="img" aria-label="Mapa de Alvorada com a quantidade de pedidos por região"></svg><div class="escala" id="mp-escala"></div>
+      <p class="nota" id="mp-fonte"></p></div>
+    <div class="mp-painel" id="mp-painel"></div>
+  </div>
+  <h3 style="margin-top:22px;font-size:20px">Bairros citados que não têm contorno no mapa aberto</h3>
+  <p class="nota">Toque para ver os pedidos de cada um.</p>
+  <div class="semc" id="mp-semc"></div>
+  <h3 style="margin-top:22px;font-size:20px">Problemas que voltam</h3>
+  <p class="nota">Mesmo tipo de pedido, na mesma rua, feito 3 vezes ou mais. Pedido repetido não prova que a Prefeitura deixou de atender, e ruas longas recebem mais pedidos. Os números de casa estão no texto de cada pedido.</p>
+  <div id="mp-voltam"></div>
+</section>
+
+<style>
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:14px 0 8px;padding:0;list-style:none}
+.ficha{display:grid;grid-template-columns:56px 1fr;gap:4px 14px;align-items:center;text-align:left;width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:inherit;cursor:pointer;min-height:44px}
+.ficha:hover{border-color:var(--sun);box-shadow:0 2px 0 var(--sun)}
+.foto{width:56px;height:56px;border-radius:50%;background:var(--sunbg);color:var(--sun);display:grid;place-items:center;font:800 19px "Libre Franklin",sans-serif;overflow:hidden;grid-row:span 2}
+.foto{position:relative}.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ficha b{font:600 18px/1.2 "Libre Franklin",sans-serif}
+.ficha small{color:var(--mut);font-size:14px}
+.nums{grid-column:1/-1;display:flex;gap:6px 16px;flex-wrap:wrap;font-size:15px;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.nums span{white-space:nowrap}.nums strong{font-variant-numeric:tabular-nums}
+.sub{font:600 15px "Libre Franklin",sans-serif;color:var(--mut);margin:26px 0 0}
+</style>
+<main class="wrap" id="lista">
+  <div class="busca"><input id="q" type="search" placeholder="Procurar vereador pelo nome ou partido" aria-label="Procurar vereador"></div>
+  <ul class="grade" id="ativos"></ul>
+  <h2 class="sub" id="tit-sup" hidden>Suplentes e quem já saiu do cargo nesta legislatura</h2>
+  <ul class="grade" id="outros"></ul>
+</main>
+
+<style>
+#ficha{padding-bottom:30px}
+.volta{min-height:44px;margin:18px 0 6px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.cab{display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:center;margin:10px 0 18px}
+.cab .foto{width:84px;height:84px;font-size:28px}
+.cab h2{font-size:clamp(28px,5vw,40px)}
+.cab p{margin:4px 0 0;color:var(--mut)}
+.bloco{border-top:1px solid var(--line);padding:20px 0}
+.bloco h3{font-size:22px;margin-bottom:6px}
+.grande{font:800 clamp(30px,7vw,44px)/1 "Libre Franklin",sans-serif;margin:8px 0 4px}
+.nota{font-size:14px;color:var(--mut);margin:6px 0}
+.barra{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0;max-width:520px}
+.barra i{display:block;height:100%;background:var(--sun)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:22px;background:#fff;cursor:pointer;text-align:left}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;margin-left:6px}
+.itens{list-style:none;margin:8px 0;padding:0}
+.itens li{padding:12px 0;border-bottom:1px solid var(--line)}
+.itens .t{font-weight:600}
+.itens .d{color:var(--ink);font-size:16px;margin:2px 0;overflow-wrap:anywhere}
+.itens .m{font-size:14px;color:var(--mut)}
+.voto{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:6px;background:#f1f1f4;white-space:nowrap}
+.voto.FAVORAVEL{background:#e6f4ea;color:var(--ok)}.voto.CONTRARIO{background:#fdecec;color:var(--no)}
+.eq{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+.eq th,.eq td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.eq td.n,.eq th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:10px 0}
+.trio div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.trio span{display:block;font-size:14px;color:var(--mut)}.trio b{font:800 22px "Libre Franklin",sans-serif;white-space:nowrap}
+.mais{min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:10px;background:#fff;cursor:pointer;margin-top:10px}
+</style>
+<section class="wrap" id="ficha" hidden aria-live="polite"></section>
+
+<style>
+.ajuda{background:#fafafa;padding:28px 0 40px}
+.ajuda h2{font-size:24px;margin-bottom:10px}
+.ajuda dl{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;max-width:70ch}
+.ajuda dt{font-weight:600;margin-top:10px}.ajuda dd{margin:0;color:#33333b}
+.ajuda p{max-width:70ch}
+</style>
+<footer class="ajuda" id="como-ler">
+  <div class="wrap">
+    <h2>Como ler estes números</h2>
+    <dl>
+      <dt>Presença</dt><dd>Conta só as sessões ordinárias e extraordinárias em que a Câmara registrou a lista de presença no sistema. Se a lista não foi registrada, a sessão não entra na conta: dado ausente não é falta.</dd>
+      <dt>Ausente na votação</dt><dd>O vereador não votou naquele item. Pode ter saído do plenário só naquele momento, por isso não é o mesmo que faltar à sessão.</dd>
+      <dt>Sem voto</dt><dd>O presidente da Câmara normalmente só vota para desempatar. Por isso quase todos os votos dele aparecem como “sem voto”.</dd>
+      <dt>Pedido de providência</dt><dd>Pedido do vereador à Prefeitura para resolver algo na cidade, como conserto de rua, iluminação ou limpeza.</dd>
+      <dt>Indicação</dt><dd>Sugestão do vereador para a Prefeitura fazer algo.</dd>
+      <dt>Requerimento</dt><dd>Pedido formal, por exemplo de informações à Prefeitura.</dd>
+      <dt>Moção</dt><dd>Manifestação da Câmara: parabéns, pesar, apoio ou repúdio.</dd>
+      <dt>Decretos e resoluções</dt><dd>Decisões internas da Câmara, como títulos de cidadão e regras de funcionamento.</dd>
+      <dt>Emendas, pareceres e outros</dt><dd>Mudanças em projetos, opiniões de comissões e outros documentos do andamento.</dd>
+    </dl>
+    <p>Todos os vereadores são medidos com a mesma regra. Os números vêm do <a href="https://cmalvorada.cittatec.com.br/portal-legislativo/vereadores">portal legislativo oficial da Câmara</a> e são atualizados automaticamente uma vez por dia. Cada item das listas tem um link para o documento oficial.</p>
+    <p>Encontrou um erro? Avise pelo Instagram <a href="https://www.instagram.com/fiscalizaalvorada/">@fiscalizaalvorada</a> que a gente corrige.</p>
+  </div>
+</footer>
+<div class="assina"><div class="wrap">Radar da Câmara de Alvorada · uma iniciativa do <a href="https://www.instagram.com/fiscalizaalvorada/">Fiscaliza Alvorada</a> · dados oficiais da Câmara Municipal · <a href="#inicio">página inicial</a></div></div>
+<style>.assina{border-top:1px solid var(--line);padding:18px 0 26px;font-size:14px;color:var(--mut);text-align:center}</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const n=x=>Number(x||0).toLocaleString('pt-BR');
+const dt=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'sem data';
+const ini=nome=>nome.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const VOTO={FAVORAVEL:'A favor',CONTRARIO:'Contra',ABSTIDO:'Absteve-se',AUSENTE:'Ausente na votação',SEM_VOTO:'Sem voto'};
+let R=null, P='', G=null, cache={};
+const rs=x=>Number(x||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const mil=x=>x>=1e6?'R$ '+(x/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':x>=1e3?'R$ '+Math.round(x/1e3).toLocaleString('pt-BR')+' mil':rs(x);
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const mes=p=>p&&p.length===7?MES[+p.slice(5)-1]+'/'+p.slice(0,4):p;
+const gabDe=id=>G&&G.gabinetes.find(g=>String(g.id)===String(id));
+
+const foto=v=>`<span class="foto">${v.foto?`<img src="${esc(v.foto)}" alt="" loading="lazy" onerror="this.remove()">`:''}${esc(ini(v.nome))}</span>`;
+const nvotos=v=>Object.values(v.votos).reduce((a,b)=>a+b,0);
+
+function cartao(v){
+  return `<li><button class="ficha" data-id="${v.id}">${foto(v)}<b>${esc(v.nome)}</b><small>${esc(v.partido||'')}${v.cargo&&v.cargo!=='Parlamentar'?' · '+esc(v.cargo):''}</small>
+  <span class="nums"><span>Presença <strong>${n(v.presente)} de ${n(v.sessoes)}</strong></span><span>Propostas <strong>${n(v.props)}</strong></span><span>Votos <strong>${n(nvotos(v))}</strong></span>${gabDe(v.id)?`<span>Gabinete <strong>${mil(gabDe(v.id).custo)}/mês</strong></span>`:''}</span></button></li>`;
+}
+function lista(){
+  const q=$('#q').value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const ok=v=>!q||(v.nome+' '+v.civil+' '+v.partido).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q);
+  const a=R.vereadores.filter(v=>v.ativo&&ok(v)), o=R.vereadores.filter(v=>!v.ativo&&ok(v));
+  $('#ativos').innerHTML=a.map(cartao).join('')||'<li class="nota">Nenhum vereador encontrado com esse nome.</li>';
+  $('#outros').innerHTML=o.map(cartao).join('');
+  $('#tit-sup').hidden=!o.length;
+}
+
+async function dados(id){
+  if(!cache[id]) cache[id]=await (await fetch(`dados/v${id}.json`)).json();
+  return cache[id];
+}
+
+const linkProp=id=>`${P}/proposicoes/detalhe/${id}`;
+const linkSessao=id=>`${P}/sessoes/plenarias/detalhe/${id}`;
+
+function paginada(el,itens,render,tam=30){
+  let k=0;
+  const mostra=()=>{
+    const ul=el.querySelector('.itens'); ul.insertAdjacentHTML('beforeend',itens.slice(k,k+tam).map(render).join('')); k+=tam;
+    const b=el.querySelector('.mais'); b.hidden=k>=itens.length; b.textContent=`Mostrar mais (${n(itens.length-k)} restantes)`;
+  };
+  el.innerHTML=itens.length?'<ul class="itens"></ul><button class="mais"></button>':'<p class="nota">Nada nesta lista.</p>';
+  if(itens.length){el.querySelector('.mais').onclick=mostra;mostra();}
+}
+
+async function abre(id){
+  const v=R.vereadores.find(x=>String(x.id)===String(id)); if(!v){fecha();return}
+  $('#lista').hidden=true; $('#gastos').hidden=true; $('#taxi').hidden=true; $('#mapa').hidden=true; $('#inicio').hidden=true; const F=$('#ficha'); F.hidden=false;
+  F.innerHTML=`<button class="volta">← Todos os vereadores</button><p class="nota">Carregando a ficha…</p>`;
+  F.querySelector('.volta').onclick=()=>{location.hash='vereadores';};
+  window.scrollTo(0,0);
+  const d=await dados(v.id);
+  const pct=v.sessoes?Math.round(100*v.presente/v.sessoes):0;
+  const faltas=d.pres.filter(x=>!x[3]);
+  const tv=nvotos(v);
+  F.innerHTML=`<button class="volta">← Todos os vereadores</button>
+  <div class="cab">${foto(v)}<div><h2>${esc(v.nome)}</h2><p>${esc(v.civil)} · ${esc(v.partido||'')}${v.cargo&&v.cargo!=='Parlamentar'?' · '+esc(v.cargo):''}${v.ativo?'':' · fora do cargo hoje'}</p></div></div>
+
+  ${blocoGastos(v)}
+  <div class="bloco"><h3>Presença nas sessões</h3>
+    <div class="grande">${n(v.presente)} de ${n(v.sessoes)}</div>
+    <div class="barra" role="img" aria-label="${pct}% de presença"><i style="width:${pct}%"></i></div>
+    <p class="nota">Sessões ordinárias e extraordinárias com lista de presença registrada, enquanto ele estava no cargo, de ${dt(R.periodo[0])} a ${dt(R.periodo[1])}.</p>
+    <div class="chips"><button class="chip" aria-pressed="true" data-p="f">Ausências<em>${n(faltas.length)}</em></button><button class="chip" aria-pressed="false" data-p="t">Todas as sessões<em>${n(d.pres.length)}</em></button></div>
+    <div id="l-pres"></div></div>
+
+  <div class="bloco"><h3>Como votou</h3>
+    <p class="nota">${n(tv)} votações nominais registradas no sistema. Toque para filtrar.</p>
+    <div class="chips" id="c-voto"><button class="chip" aria-pressed="true" data-v="">Todas<em>${n(tv)}</em></button>${Object.keys(VOTO).filter(k=>v.votos[k]).map(k=>`<button class="chip" aria-pressed="false" data-v="${k}">${VOTO[k]}<em>${n(v.votos[k])}</em></button>`).join('')}</div>
+    ${v.votos.SEM_VOTO>20?'<p class="nota">Como presidente da Câmara, ele só vota para desempatar.</p>':''}
+    <div id="l-voto"></div></div>
+
+  <div class="bloco"><h3>Propostas apresentadas</h3>
+    <div class="grande">${n(v.props)}</div>
+    <p class="nota">Documentos em que aparece como autor ou coautor, pelo tipo oficial. Toque num tipo para ler um por um.</p>
+    <div class="chips" id="c-prop">${R.grupos.filter(([k])=>v.grupos[k]).map(([k,nome],i)=>`<button class="chip" aria-pressed="${i===0}" data-g="${k}">${esc(nome)}<em>${n(v.grupos[k])}</em></button>`).join('')}</div>
+    <div id="l-prop"></div></div>`;
+  F.querySelector('.volta').onclick=()=>{location.hash='vereadores';};
+
+  const rPres=x=>`<li><div class="t"><a href="${linkSessao(x[0])}">${esc(x[1])}</a></div><div class="m">${dt(x[2])} · ${x[3]?'presente':'ausente'}</div></li>`;
+  const pres=t=>paginada(F.querySelector('#l-pres'),t==='f'?faltas:d.pres,rPres);
+  F.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{F.querySelectorAll('[data-p]').forEach(c=>c.setAttribute('aria-pressed',c===b));pres(b.dataset.p)});
+  pres('f');
+
+  const rVoto=x=>`<li><div class="t">${x[2]?`<a href="${linkProp(x[2])}">${esc(x[3])}</a>`:esc(x[3])} <span class="voto ${esc(x[6])}">${VOTO[x[6]]||esc(x[6])}</span></div>${x[4]?`<div class="d">${esc(x[4])}</div>`:''}<div class="m">${dt(x[1])} · resultado: ${esc(x[5]||'não informado')} · <a href="${linkSessao(x[0])}">sessão</a></div></li>`;
+  const votos=k=>paginada(F.querySelector('#l-voto'),k?d.votos.filter(x=>x[6]===k):d.votos,rVoto);
+  F.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{F.querySelectorAll('[data-v]').forEach(c=>c.setAttribute('aria-pressed',c===b));votos(b.dataset.v)});
+  votos('');
+
+  const rProp=x=>`<li><div class="t"><a href="${linkProp(x[0])}">${esc(x[1])}</a>${x[6]?' <span class="voto">coautoria</span>':''}</div><div class="d">${esc(x[2])}</div><div class="m">${dt(x[3])}${x[4]?' · '+esc(x[4]):''}</div></li>`;
+  const props=g=>paginada(F.querySelector('#l-prop'),d.props.filter(x=>x[5]===g),rProp);
+  F.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{F.querySelectorAll('[data-g]').forEach(c=>c.setAttribute('aria-pressed',c===b));props(b.dataset.g)});
+  const g0=F.querySelector('[data-g]'); if(g0) props(g0.dataset.g); else F.querySelector('#l-prop').innerHTML='<p class="nota">Nenhuma proposta registrada no período.</p>';
+  anima(F);
+}
+const ROT={'Cargo de Confiança':['Cargos de confiança','#d9480f'],'Vereadores':['Subsídio dos vereadores','#16161a'],'Estagiário':['Estagiários','#f2a65a'],'Regime Jurídico Único':['Servidores efetivos','#8f8f99'],'CEDIDO':['Cedidos por outros órgãos','#c9c9d1']};
+const lugar=lista=>{let pos=0,ant=null;return lista.map((x,i)=>{if(x.total!==ant){pos=i+1;ant=x.total}return [pos,x]})};
+
+function blocoGastos(v){
+  if(!G) return '';
+  const g=gabDe(v.id), dias=G.diarias.filter(x=>String(x.pid)===String(v.id)), td=dias.reduce((a,x)=>a+x.valor,0);
+  const anos=G.diariasAnos.join(' e ');
+  let h=`<div class="bloco"><h3>Gastos</h3><div class="trio">`;
+  if(g){
+    h+=`<div><span>Custo do gabinete em ${mes(G.folhaMes)}</span><b>${rs(g.custo)}</b></div>
+      <div><span>Subsídio do vereador</span><b>${rs(g.subsidio)}</b></div>
+      <div><span>Equipe do gabinete</span><b>${n(g.pessoas)} ${g.pessoas===1?'pessoa':'pessoas'}</b><span>${n(g.ccs)} em cargo de confiança · ${n(g.estagiarios)} ${g.estagiarios===1?'estagiário':'estagiários'}</span></div>`;
+  }
+  h+=`<div><span>Diárias em ${anos}</span><b>${rs(td)}</b><span>${n(dias.length)} ${dias.length===1?'pagamento':'pagamentos'}</span></div></div>`;
+  if(g&&!g.subsidio) h+=`<p class="nota">Não recebeu subsídio em ${mes(G.folhaMes)}.</p>`;
+  if(g&&!g.pessoas) h+=`<p class="nota">Nenhuma pessoa lotada em gabinete com o nome dele(a) na lista de ${mes(G.lotacaoMes)}.</p>`;
+  if(g&&g.locais.length) h+=`<p class="nota">Lotação registrada no portal como: ${g.locais.map(l=>'“'+esc(l)+'”').join(' e ')}.</p>`;
+  if(g&&g.equipe.length) h+=`<details><summary class="nota" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Ver a equipe: cargo, vínculo e salário bruto (sem nomes)</summary>
+    <table class="eq"><thead><tr><th>Cargo</th><th>Vínculo</th><th class="n">Bruto no mês</th></tr></thead><tbody>${g.equipe.map(e=>`<tr><td>${esc(e[0])}${e[3]&&e[3]!=='Trabalhando'?' <span class="voto">'+esc(e[3].toLowerCase())+'</span>':''}</td><td>${esc(e[1])}</td><td class="n">${rs(e[2])}</td></tr>`).join('')}</tbody></table></details>`;
+  if(dias.length) h+=`<ul class="itens">${dias.map(x=>`<li><div class="t">Diária: ${rs(x.valor)}</div><div class="m">${dt(x.data)} · empenho ${esc(x.empenho)}</div></li>`).join('')}</ul>`;
+  h+=`<p class="nota">Fonte: Portal da Transparência da Câmara — <a href="${G.fontes.lotacao}">lotação</a>, <a href="${G.fontes.folha}">folha de pagamento</a> e <a href="${G.fontes.diarias}">diárias</a>.</p></div>`;
+  return h;
+}
+
+function painelGastos(){
+  if(!G) return;
+  $('#gastos').hidden=false; $('#at-gastos').hidden=false;
+  const anos=G.diariasAnos.join(' e ');
+  const somaGab=G.gabinetes.reduce((a,g)=>a+g.custo,0);
+  const reg={}; for(const [k,x] of Object.entries(G.porRegime)){const kk=k.startsWith('Vereador')?'Vereadores':k; reg[kk]=(reg[kk]||0)+x;}
+  const nome=id=>{const v=R.vereadores.find(x=>String(x.id)===String(id));return v?v.nome:'—'};
+  $('#g-intro').innerHTML=`Folha de pagamento de ${mes(G.folhaMes)} e diárias de ${anos}, como publicadas no <a href="${G.fontes.folha}">Portal da Transparência da Câmara</a>. Valores brutos, sem descontos.`;
+  const ano=new Date().getFullYear(), porHora=G.folhaTotal*12/(((ano%4===0&&ano%100!==0)||ano%400===0?366:365)*24);
+  const ini=new Date(ano,0,1).getTime(), aberto=Date.now();
+  $('#taxi').hidden=false;
+  $('#g-cont').innerHTML=`<p class="rot">Taxímetro da Câmara: quanto a <em>folha de pagamento</em> já custou desde 1º de janeiro de ${ano}</p>
+    <div class="visor" id="g-visor" role="img"></div>
+    <div class="agora">Desde que você abriu esta página: <strong id="g-agora">R$ 0,00</strong></div>
+    <div class="ritmo"><div><span>Por hora</span><strong>${rs(porHora)}</strong></div><div><span>Por minuto</span><strong>${rs(porHora/60)}</strong></div><div><span>Por dia</span><strong>${rs(porHora*24)}</strong></div><div><span>No ano</span><strong>${rs(G.folhaTotal*12)}</strong></div></div>
+    <small>Estimativa, não é valor oficial: folha bruta de ${mes(G.folhaMes)} (${rs(G.folhaTotal)}) × 12 meses, dividida pelas horas do ano. Não inclui 13º salário, férias, encargos patronais, diárias nem as outras despesas da Câmara, como contratos e contas — o custo real é maior. <a href="${G.fontes.folha}" style="color:#ffb38a">Fonte da folha</a>.</small>`;
+  const visor=$('#g-visor'); let antes='';
+  const tique=()=>{
+    const v=(Date.now()-ini)/3600000*porHora, t=rs(v).replace(/\s/g,' ');
+    visor.setAttribute('aria-label','Cerca de '+t);
+    const num=t.replace(/^R\$\s?/,'');
+    if(num.length!==antes.length) {const vg=num.indexOf(',');visor.innerHTML='<span class="m">R$</span>'+[...num].map((ch,k)=>/\d/.test(ch)?'<span class="c'+(k>vg?' ct':'')+'"></span>':'<span class="s">'+ch+'</span>').join('');}
+    const cel=visor.querySelectorAll('.c,.s');
+    [...num].forEach((ch,k)=>{const el=cel[k]; if(el&&el.textContent!==ch){el.textContent=ch; if(el.classList.contains('c')&&!el.classList.contains('ct')&&antes){el.classList.remove('vira');void el.offsetWidth;el.classList.add('vira');}}});
+    antes=num;
+    const a=$('#g-agora'); if(a) a.textContent=rs((Date.now()-aberto)/3600000*porHora);
+  };
+  tique(); clearInterval(window.__tq); window.__tq=setInterval(tique,250);
+  $('#g-kpis').innerHTML=[
+    ['Folha de pagamento em '+mes(G.folhaMes),rs(G.folhaTotal),`${n(G.folhaPessoas)} pessoas · <a href="${G.fontes.folha}">fonte</a>`],
+    ['Gabinetes dos vereadores no mês',rs(somaGab),`${Math.round(100*somaGab/G.folhaTotal)}% da folha · <a href="${G.fontes.lotacao}">fonte</a>`],
+    ['Cargos de confiança no mês',rs(reg['Cargo de Confiança']||0),`em toda a Câmara · <a href="${G.fontes.folha}">fonte</a>`],
+    ['Diárias pagas em '+anos,rs(G.diariasTotal),`${n(G.diarias.length)} pagamentos · <a href="${G.fontes.diarias}">fonte</a>`]
+  ].map((k,i)=>`<div class="kpi"><span>${k[0]}</span><b data-conta="${[G.folhaTotal,somaGab,reg['Cargo de Confiança']||0,G.diariasTotal][i]}">${k[1]}</b><span>${k[2]}</span></div>`).join('');
+  const ordem=Object.entries(reg).sort((a,b)=>b[1]-a[1]);
+  const rot=k=>(ROT[k]||[k,'#ddd']);
+  $('#g-pilha').innerHTML=ordem.map(([k,x],i)=>`<i role="listitem" tabindex="0" data-k="${i}" style="--i:${i};flex:${x} 1 0;min-width:6px;background:${rot(k)[1]}" aria-label="${esc(rot(k)[0])}: ${rs(x)}"></i>`).join('');
+  $('#g-leg').innerHTML=ordem.map(([k,x],i)=>`<li data-k="${i}" style="--c:${rot(k)[1]}">${esc(rot(k)[0])}</li>`).join('');
+  const info=i=>{
+    if(i==null){$('#g-pinfo').innerHTML=`<span class="nota" style="margin:0">Passe o mouse ou toque numa cor para ver quanto vai para cada grupo. Total: <b style="font-size:17px">${rs(G.folhaTotal)}</b></span>`;return;}
+    const [k,x]=ordem[i];
+    $('#g-pinfo').innerHTML=`${esc(rot(k)[0])}<br><b>${rs(x)}</b><span class="pc">${dec(100*x/G.folhaTotal,1)}% da folha</span>`;
+  };
+  let fixo=null;
+  const foca=i=>{['#g-pilha','#g-leg'].forEach(q=>{const c=$(q);c.classList.toggle('foco',i!=null);c.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',i!=null&&+el.dataset.k===i));});info(i);};
+  ['#g-pilha','#g-leg'].forEach(q=>{const c=$(q);
+    c.addEventListener('mouseover',e=>{const el=e.target.closest('[data-k]');if(el)foca(+el.dataset.k);});
+    c.addEventListener('mouseleave',()=>foca(fixo));
+    c.addEventListener('focusin',e=>{const el=e.target.closest('[data-k]');if(el)foca(+el.dataset.k);});
+    c.addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(!el)return;const i=+el.dataset.k;fixo=fixo===i?null:i;foca(fixo);});
+  });
+  info(null);
+  const max=Math.max(...G.gabinetes.map(g=>g.custo));
+  $('#g-gab').innerHTML=G.gabinetes.map((g,i)=>`<li><button data-v="${g.id}"><span class="ps">${i+1}</span><span class="nm">${esc(nome(g.id))}</span><span class="vl">${rs(g.custo)}</span><span class="br"><i style="width:${100*g.custo/max}%"></i></span><span class="dt">${g.pessoas?`${n(g.pessoas)} na equipe (${n(g.ccs)} ${g.ccs===1?'CC':'CCs'}, ${n(g.estagiarios)} ${g.estagiarios===1?'estagiário':'estagiários'})`:'sem equipe lotada no nome'}${g.subsidio?'':' · sem subsídio no mês'}</span></button></li>`).join('');
+  const pres=G.outros.filter(o=>/presid/i.test(o[0])).reduce((a,o)=>[a[0]+o[1],a[1]+o[2]],[0,0]);
+  $('#g-gab-nota').innerHTML=`A Presidência (${n(pres[0])} pessoas, ${rs(pres[1])}) e as procuradorias, comissões e setores administrativos não são gabinete de vereador e ficam fora desta lista.${G.semLotacao[0]?` Outras ${n(G.semLotacao[0])} pessoas receberam ${rs(G.semLotacao[1])} em ${mes(G.folhaMes)} mas não aparecem na lista de lotação do mês, por isso não entram em nenhum gabinete.`:''}`;
+  $('#g-d-tit').textContent='Quem mais recebeu diárias em '+anos;
+  const rk=lugar(G.diariasRanking); const corte=rk.length>5?rk[4][1].total:0;
+  const linha=([p,x])=>{const dm=G.diariasRanking[0].total;return `<li><button ${x.pid?`data-v="${x.pid}"`:'disabled'}><span class="ps">${p}</span><span class="nm">${x.pid?esc(nome(x.pid)):'Servidor(a) da Câmara'}</span><span class="vl">${rs(x.total)}</span><span class="br"><i style="width:${100*x.total/dm}%"></i></span><span class="dt">${n(x.qtd)} ${x.qtd===1?'pagamento':'pagamentos'}</span></button></li>`};
+  let todos=false;
+  const desenha=()=>{const l=todos?rk:rk.filter(([,x])=>x.total>=corte);$('#g-dia').innerHTML=l.map(linha).join('');$('#g-dia-mais').textContent=todos?'Mostrar só os 5 primeiros':`Ver todos (${n(rk.length)})`;};
+  $('#g-dia-mais').onclick=()=>{todos=!todos;desenha();}; desenha();
+  if(rk.filter(([,x])=>x.total>=corte).length>5) $('#g-dia').insertAdjacentHTML('afterend','<p class="nota">Há empate em valores iguais; por isso a lista mostra mais de cinco nomes.</p>');
+  $('#g-fim').innerHTML=`Passagens aéreas são pagas a uma agência de viagens e o portal não informa quem viajou, por isso não aparecem por vereador. <a href="${G.fontes.passagens}">Ver o total de passagens no portal</a>.`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.rk button[data-v]'); if(b) location.hash='v'+b.dataset.v;});
+
+function painelInicio(){
+  const ativos=R.vereadores.filter(v=>v.ativo).length;
+  const cards=[];
+  if(G) cards.push(['#gastos','Quanto custa a Câmara',rs(G.folhaTotal),`folha de ${mes(G.folhaMes)}: gabinetes, cargos de confiança e diárias`,'Ver os gastos']);
+  if(M) cards.push(['#mapa','Pedidos por bairro',n(M.total)+' pedidos','o que os vereadores pediram para cada rua e bairro','Procurar minha rua']);
+  cards.push(['#vereadores','Vereadores',n(ativos)+' em exercício','presença, votos, propostas e gastos de cada um','Ver os vereadores']);
+  $('#in-atal').innerHTML=cards.map(c=>`<a href="${c[0]}"><span>${c[1]}</span><b>${c[2]}</b><span>${esc(c[3])}</span><em>${c[4]} →</em></a>`).join('');
+}
+
+let M=null, PED=null, carregandoPed=null;
+const CORES=['#fde6d6','#f8c7a6','#f19c6c','#e5703c','#c9400c'];
+const semAc=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const autorNome=s=>String(s||'').replace(/^\s*(VEREADORA?|VER\.)\s+/i,'').toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Da|Do|Dos|Das)\b/g,w=>w.toLowerCase());
+const barras=(lista,fmt)=>{const mx=Math.max(1,...lista.map(x=>x[1]));return `<ul class="barras">${lista.map(([k,v])=>`<li><span>${esc(fmt?fmt(k):k)}</span><b>${n(v)}</b><span class="br"><i style="width:${100*v/mx}%"></i></span></li>`).join('')}</ul>`};
+const linhaPed=x=>`<li><div class="t"><a href="${linkProp(x[0])}">${esc(x[3]||'Endereço não identificado')}</a> <span class="voto">${esc(x[4])}</span></div><div class="d">${esc(x[6])}</div><div class="m">${dt(x[1])} · ${esc(x[5].map(autorNome).join(', '))}${x[2]?' · '+esc(x[2]):''}</div></li>`;
+
+async function pedidos(){
+  if(PED) return PED;
+  if(!carregandoPed) carregandoPed=fetch('dados/pedidos.json').then(r=>r.json()).then(j=>PED=j);
+  return carregandoPed;
+}
+
+function painelMapa(){
+  if(!M) return;
+  $('#mapa').hidden=false; $('#at-mapa').hidden=false;
+  $('#mp-intro').innerHTML=`${n(M.total)} pedidos de providência feitos pelos vereadores desde ${dt(R.periodo[0])}. Um pedido de providência é quando o vereador pede à Prefeitura para resolver algo, como trocar uma lâmpada ou tapar um buraco. ${Math.round(100*M.comBairro/M.total)}% citam o bairro; ${Math.round(100*M.noMapa/M.total)}% puderam ser colocados no mapa. Toque numa região ou procure sua rua.`;
+  const [, , W, H]=M.viewBox.split(' ').map(Number);
+  let tema='', sel=null;
+  const valor=r=>tema?((r.temas.find(t=>t[0]===tema)||[0,0])[1]):r.total;
+  const desenha=()=>{
+    const vals=M.regioes.filter(r=>!r.fundo).map(valor).filter(v=>v>0).sort((a,b)=>a-b);
+    const corte=k=>vals[Math.min(vals.length-1,Math.floor(vals.length*k/5))]||0;
+    const lim=[1,2,3,4].map(corte);
+    const cor=v=>v<=0?'#f1f1f4':CORES[lim.filter(l=>v>=l).length];
+    $('#mp-svg').setAttribute('viewBox',M.viewBox);
+    $('#mp-svg').innerHTML=`<path class="cid" d="${M.cidade}"/>`+M.regioes.map((r,i)=>`<path class="rg${r.fundo?' fundo':''}${sel===i?' sel':''}" data-i="${i}" d="${r.d}" fill="${r.fundo?'#f6f6f8':cor(valor(r))}"><title>${esc(r.nome)}: ${n(valor(r))} pedidos</title></path>`).join('')
+      +M.regioes.map(r=>r.fundo?'':`${(()=>{const ls=r.nome.split(' / ');const y0=r.c[1]-6-(ls.length-1)*20;return ls.map((l,k)=>`<text x="${r.c[0]}" y="${y0+k*20}">${esc(l)}${k<ls.length-1?' /':''}</text>`).join('')+(valor(r)?`<text class="n" x="${r.c[0]}" y="${r.c[1]+22}">${n(valor(r))}</text>`:'')})()}`).join('');
+    $('#mp-escala').innerHTML=`Menos <i style="background:${CORES[0]}"></i><i style="background:${CORES[1]}"></i><i style="background:${CORES[2]}"></i><i style="background:${CORES[3]}"></i><i style="background:${CORES[4]}"></i> Mais pedidos${tema?' de '+esc(tema.toLowerCase()):''}`;
+  };
+  const painel=()=>{
+    const P=$('#mp-painel');
+    if(sel===null){
+      P.innerHTML=`<h3>Alvorada inteira</h3><p class="nota">${n(M.total)} pedidos. Toque numa região do mapa para ver os detalhes.</p><b>Do que mais se pede</b>${barras(M.temas)}<b>Bairros com mais pedidos</b>${barras(M.regioes.flatMap(r=>r.bairros).concat(M.semContorno).sort((a,b)=>b[1]-a[1]).slice(0,8))}`;
+      return;
+    }
+    const r=M.regioes[sel];
+    P.innerHTML=`<h3>${esc(r.nome)}</h3><p class="nota">${n(r.total)} pedidos${r.bairros.length>1?' · inclui '+r.bairros.map(b=>esc(b[0])+' ('+n(b[1])+')').join(', '):''}</p>
+      ${r.total?`<b>Do que mais se pede</b>${barras(r.temas)}<b>Ruas mais citadas</b>${barras(r.ruas)}<b>Quem mais pediu</b>${barras(r.autores,autorNome)}<button class="ver-mais" id="mp-ver">Ler os ${n(r.total)} pedidos</button><div id="mp-lista"></div>`:'<p class="nota">Nenhum pedido citou um bairro desta região.</p>'}
+      <p><button class="ver-mais" id="mp-tudo">Ver Alvorada inteira</button></p>`;
+    const nomes=new Set(r.bairros.map(b=>b[0]));
+    const v=P.querySelector('#mp-ver'); if(v) v.onclick=async()=>{v.textContent='Carregando…';const p=await pedidos();v.remove();paginada(P.querySelector('#mp-lista'),p.filter(x=>nomes.has(x[2])),linhaPed,20);};
+    P.querySelector('#mp-tudo').onclick=()=>{sel=null;desenha();painel();};
+  };
+  $('#mp-svg').onclick=e=>{const p=e.target.closest('.rg'); if(!p) return; sel=+p.dataset.i; desenha(); painel(); if(innerWidth<820) $('#mp-painel').scrollIntoView({behavior:'smooth',block:'start'});};
+  $('#mp-temas').innerHTML=[['',M.total]].concat(M.temas).map(([t,v],i)=>`<button class="chip" aria-pressed="${i===0}" data-t="${esc(t)}">${t?esc(t):'Todos os pedidos'}<em>${n(v)}</em></button>`).join('');
+  $('#mp-temas').onclick=e=>{const b=e.target.closest('[data-t]'); if(!b) return; tema=b.dataset.t; $('#mp-temas').querySelectorAll('[data-t]').forEach(c=>c.setAttribute('aria-pressed',c===b)); desenha();};
+  $('#mp-fonte').innerHTML=`Contornos: © colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Algumas regiões aparecem juntas porque assim estão no mapa aberto. O bairro de cada pedido é o nome que aparece no texto do pedido.`;
+  $('#mp-semc').innerHTML=M.semContorno.map(([b,v])=>`<button class="chip" data-b="${esc(b)}">${esc(b)}<em>${n(v)}</em></button>`).join('');
+  $('#mp-semc').onclick=async e=>{const b=e.target.closest('[data-b]'); if(!b) return; $('#mp-q').value=b.dataset.b; busca(); $('#mp-q').scrollIntoView({behavior:'smooth',block:'start'});};
+  // problemas que voltam
+  const rV=v=>`<details class="grupo-rua"><summary><b>${esc(v.rua)}</b><span class="volta-tag">${esc(v.tema)}: ${n(v.n)} pedidos</span><span class="nota" style="margin:0">${v.bairro?esc(v.bairro)+' · ':''}de ${dt(v.datas[0])} a ${dt(v.datas[v.datas.length-1])}</span></summary>
+    <div style="padding:0 14px 12px"><p class="nota">Pedido por: ${v.autores.map(([a,k])=>esc(autorNome(a))+' ('+n(k)+')').join(', ')}</p><p class="nota">Datas: ${v.datas.map((d,k)=>`<a href="${linkProp(v.ids[k])}">${dt(d)}</a>`).join(', ')}</p></div></details>`;
+  let qv=10; const mostraV=()=>{$('#mp-voltam').innerHTML=M.voltam.slice(0,qv).map(rV).join('')+(qv<M.voltam.length?`<button class="ver-mais" id="mp-vm">Ver mais (${n(M.nVoltam-qv)} restantes)</button>`:'');const b=$('#mp-vm'); if(b) b.onclick=()=>{qv+=20;mostraV();};};
+  mostraV();
+  desenha(); painel();
+}
+
+async function busca(){
+  const q=semAc($('#mp-q').value.trim()).replace(/^(rua|avenida|av\.?|travessa|tv\.?|bairro)\s+/,'');
+  const out=$('#mp-res');
+  if(q.length<3){out.innerHTML='';return;}
+  out.innerHTML='<p class="nota">Carregando os pedidos…</p>';
+  const p=await pedidos();
+  const achados=p.filter(x=>semAc(x[3]).includes(q)||semAc(x[2]).includes(q)||semAc(x[6]).includes(q));
+  if(!achados.length){out.innerHTML=`<p class="nota">Nenhum pedido encontrado para “${esc($('#mp-q').value)}”. Tente só uma parte do nome, sem “Rua” ou “Avenida”.</p>`;return;}
+  const grupos={}; achados.forEach(x=>{const k=x[3]?semAc(x[3]):'~'+x[2]; (grupos[k]=grupos[k]||[]).push(x);});
+  const lista=Object.values(grupos).sort((a,b)=>b.length-a.length);
+  out.innerHTML=`<p class="nota">${n(achados.length)} pedidos em ${n(lista.length)} ${lista.length===1?'endereço':'endereços'}.</p>`+lista.slice(0,30).map((g,i)=>{
+    const temas={}; g.forEach(x=>temas[x[4]]=(temas[x[4]]||0)+1);
+    const volta=Object.entries(temas).filter(([t,v])=>v>=3&&t!=='Outros'&&t!=='Sem descrição no resumo');
+    return `<details class="grupo-rua"${i===0?' open':''}><summary><b>${esc(g[0][3]||'Rua não identificada'+(g[0][2]?' · '+g[0][2]:''))}</b><span class="nota" style="margin:0">${n(g.length)} ${g.length===1?'pedido':'pedidos'}${g[0][2]&&g[0][3]?' · '+esc(g[0][2]):''}</span>${volta.map(([t,v])=>`<span class="volta-tag">${esc(t)}: ${n(v)}×</span>`).join(' ')}</summary><ul class="itens">${g.slice(0,50).map(linhaPed).join('')}</ul></details>`;
+  }).join('')+(lista.length>30?`<p class="nota">Mostrando os 30 endereços com mais pedidos. Escreva mais do nome para afinar a busca.</p>`:'')
+  +'<p class="nota">Pedido repetido não prova que a Prefeitura deixou de atender.</p>';
+}
+{let tb; $('#mp-q').addEventListener('input',()=>{clearTimeout(tb);tb=setTimeout(busca,300);});}
+
+const MOVE=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function conta(el){
+  const alvo=+el.dataset.conta, fmt=el.dataset.fmt==='dec'?(v=>dec(v)):rs;
+  if(!MOVE||!isFinite(alvo)){el.textContent=fmt(alvo);return;}
+  const t0=performance.now(), dur=900;
+  const passo=t=>{const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3); el.textContent=fmt(alvo*e); if(p<1) requestAnimationFrame(passo);};
+  requestAnimationFrame(passo);
+}
+function anima(sec){
+  if(!sec||sec.hidden) return;
+  sec.querySelectorAll('.grade,.rk,.kpis,.ritmo,.trio,.barras,.atal').forEach(lista=>[...lista.children].forEach((el,i)=>el.style.setProperty('--i',Math.min(i,14))));
+  sec.classList.remove('entra'); void sec.offsetWidth; sec.classList.add('entra');
+  sec.querySelectorAll('[data-conta]').forEach(conta);
+}
+const ABAS={inicio:['#taxi','#inicio'],gastos:['#gastos'],mapa:['#mapa'],vereadores:['#lista'],'como-ler':['#como-ler']};
+const temAba=a=>a==='gastos'?!!G:a==='mapa'?!!M:true;
+const ALIAS={'':'inicio',taxi:'inicio',lista:'vereadores',indice:'inicio'};
+function rota(){
+  if(!R) return;
+  const h=decodeURIComponent(location.hash.slice(1)), m=h.match(/^v(\d+)$/);
+  let aba=m?'vereadores':(ALIAS[h]||h);
+  if(!ABAS[aba]||!temAba(aba)) aba='inicio';
+  for(const [k,sel] of Object.entries(ABAS)) sel.forEach(q=>{const el=$(q); if(el) el.hidden=m?true:k!==aba;});
+  $('#ficha').hidden=!m;
+  document.querySelectorAll('.abas a').forEach(a=>{if(a.getAttribute('href')==='#'+aba) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');});
+  const barra=document.querySelector('.abas');
+  if(m) abre(m[1]); else { if(barra&&scrollY>barra.offsetTop) window.scrollTo(0,barra.offsetTop); ABAS[aba].forEach(q=>anima($(q))); }
+}
+
+$('#q').addEventListener('input',lista);
+document.addEventListener('click',e=>{const b=e.target.closest('.ficha'); if(b) location.hash='v'+b.dataset.id;});
+window.addEventListener('hashchange',rota);
+
+Promise.all([fetch('dados/resumo.json').then(r=>r.json()),fetch('dados/gastos.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('dados/mapa.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([r,g,m])=>{
+  R=r; P=r.portal; G=g; M=m;
+  try{painelGastos();}catch(e){$('#gastos').hidden=true;$('#taxi').hidden=true;}
+  try{painelInicio();}catch(e){console.error(e);}
+  try{painelMapa();}catch(e){$('#mapa').hidden=true;console.error(e);}
+  const at=new Date(r.atualizado);
+  $('#meta').innerHTML=`Dados de ${dt(r.periodo[0])} a ${dt(r.periodo[1])} · ${n(r.sessoes)} sessões · ${n(r.totalProps)} documentos · atualizado em ${at.toLocaleDateString('pt-BR')} às ${at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · <a href="#como-ler">como ler</a>`;
+  lista(); rota();
+}).catch(()=>{$('#meta').textContent='Não foi possível carregar os dados agora. Tente de novo em alguns minutos.';});
+}
+</script>
+</body>
+</html>
