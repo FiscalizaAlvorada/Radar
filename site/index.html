@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radar da Câmara de Alvorada</title>
-<meta name="claude:search" content="Site cívico que mostra, só com dados oficiais da Câmara Municipal, quanto custa a Câmara (folha, gabinetes, diárias), um mapa de pedidos por bairro com busca por rua e o que cada vereador faz: presença nas sessões, como votou e quais propostas apresentou. O morador escolhe um vereador num quadro de fichas e abre a ficha com listas e links para a fonte oficial. Fundo branco, pensado para celular, parecido com um boletim público de transparência.">
-<meta name="description" content="Presença, votos e propostas de cada vereador de Alvorada (RS), só com dados oficiais da Câmara.">
+<meta name="claude:search" content="Site cívico do Fiscaliza Alvorada que mostra, só com dados oficiais da Câmara Municipal, quanto custa a Câmara (folha, gabinetes, diárias) um mapa de pedidos por bairro com busca por rua e o que cada vereador faz: presença nas sessões, como votou e quais propostas apresentou. O morador escolhe um vereador num quadro de fichas e abre a ficha com listas e links para a fonte oficial. Fundo branco, organizado em abas, pensado para celular, parecido com um boletim público de transparência.">
+<meta name="description" content="Radar da Câmara de Alvorada (RS), uma iniciativa do Fiscaliza Alvorada: gastos, presença, votos e propostas dos vereadores, só com dados oficiais.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -22,6 +22,19 @@ a{color:var(--sun);text-underline-offset:3px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
 button,input,select{font:inherit;font-size:16px}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@keyframes surge{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cresce{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.entra{animation:surge .35s ease-out both}
+.entra .grade>li,.entra .atal>a,.entra .rk>li,.entra .kpi,.entra .ritmo>div,.entra .trio>div{animation:surge .45s ease-out both;animation-delay:calc(var(--i,0) * 40ms)}
+.entra .rk .br i,.entra .rank .comp i b,.entra .barras .br i,.entra .barra i,.entra .pilha i,.mp-painel .barras .br i{transform-origin:left center;animation:cresce .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 40ms + .1s)}
+.entra .pilha i{animation-delay:calc(var(--i,0) * 90ms + .15s)}
+.ficha,.rank>li,.kpi,.grupo-rua,.chip{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
+.ficha:hover,.rank>li:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,20,30,.08)}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(120,50,10,.08)}
+.chip:hover{border-color:var(--sun)}
+details[open]>.conta,details[open]>ul,details[open]>div,details[open]>table{animation:surge .25s ease-out}
+.mp-svg .rg{transition:fill .3s,opacity .2s}
+.mp-svg:has(.rg:hover) .rg:not(:hover):not(.fundo){opacity:.55}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -31,22 +44,30 @@ button,input,select{font:inherit;font-size:16px}
 .top{border-top:6px solid var(--sun);padding-top:28px;padding-bottom:18px}
 .top h1{font-size:clamp(30px,6vw,46px);font-weight:800}
 .top p{margin:10px 0 0;color:var(--mut);max-width:62ch}
+.top .selo{margin:8px 0 0;display:inline-block;line-height:1.4;padding:5px 12px;border-radius:16px;background:var(--sunbg);color:#7c2d12;font-size:15px}
+.top .selo a{color:inherit;text-decoration:none}
+.top .selo a:hover{text-decoration:underline}
 .meta{font-size:14px;color:var(--mut);margin-top:10px}
 .busca{margin:18px 0 6px;display:flex;gap:10px;flex-wrap:wrap}
 .busca input{flex:1 1 240px;min-height:46px;padding:0 14px;border:2px solid var(--line);border-radius:10px}
 .busca input:focus{border-color:var(--sun);outline:none}
 </style>
 <header class="wrap top">
-  <h1>Radar da Câmara de Alvorada</h1>
+  <h1><a href="#inicio" style="color:inherit;text-decoration:none">Radar da Câmara de Alvorada</a></h1>
+  <p class="selo">Uma iniciativa do <a href="https://www.instagram.com/fiscalizaalvorada/"><b>Fiscaliza Alvorada</b> · @fiscalizaalvorada</a></p>
   <p>Quanto custa a Câmara e o que cada vereador faz, só com dados oficiais: gastos com gabinetes e diárias, presença nas sessões, votos e propostas. Sem nota e sem opinião.</p>
   <div class="meta" id="meta">Carregando dados oficiais…</div>
-  <nav class="atalhos" aria-label="Seções"><a href="#taxi" id="at-gastos" hidden>Gastos e diárias</a><a href="#mapa" id="at-mapa" hidden>Pedidos por rua e bairro</a><a href="#lista">Vereadores</a><a href="#como-ler">Como ler</a></nav>
 </header>
 
 <style>
-.atalhos{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
-.atalhos a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:22px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
-.atalhos a:hover{border-color:var(--sun)}
+.abas{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.abas .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.abas .wrap::-webkit-scrollbar{display:none}
+.abas a{flex:none;min-height:50px;display:inline-flex;align-items:center;padding:0 14px;color:var(--mut);text-decoration:none;font:600 16px "Libre Franklin",sans-serif;border-bottom:3px solid transparent;white-space:nowrap}
+.abas a:hover{color:var(--ink)}
+.abas a.home{gap:6px}
+.abas a[aria-current=page]{color:var(--ink);border-bottom-color:var(--sun)}
+.taxi{border-top:0}
 .gastos{background:var(--sunbg);margin-top:18px;padding:26px 0 30px}
 .gastos h2{font-size:clamp(24px,4.5vw,32px);margin-bottom:6px}
 .gastos .nota{color:#5b4636}
@@ -55,10 +76,17 @@ button,input,select{font:inherit;font-size:16px}
 .kpi span{display:block;font-size:14px;color:var(--mut)}
 .kpi b{display:block;font:800 clamp(24px,5vw,30px)/1.15 "Libre Franklin",sans-serif;margin:4px 0;white-space:nowrap}
 .kpi a{font-size:14px}
-.pilha{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:10px 0 6px;background:var(--line)}
-.pilha i{display:block;height:100%}
-.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin:0;padding:0;list-style:none}
+.pilha{display:flex;gap:3px;height:30px;margin:12px 0 8px}
+.pilha i{display:block;height:100%;border-radius:6px;cursor:pointer;transition:opacity .2s,transform .2s,filter .2s;outline-offset:2px}
+.pilha i:first-child{border-radius:8px 6px 6px 8px}
+.pilha.foco i{opacity:.22}.pilha.foco i.on{opacity:1;transform:scaleY(1.18);filter:saturate(1.15)}
+.pinfo{min-height:48px;font-size:15px;margin:4px 0 10px;transition:opacity .2s}
+.pinfo b{font:800 22px "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums}
+.pinfo .pc{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:6px;background:var(--sunbg);color:#9a3412;font-weight:600}
+.leg{display:flex;flex-wrap:wrap;gap:6px 8px;font-size:14px;color:var(--mut);margin:0;padding:0;list-style:none}
+.leg li{padding:4px 10px;border-radius:16px;border:1px solid var(--line);cursor:pointer;transition:opacity .2s,border-color .2s,background .2s;min-height:32px;display:flex;align-items:center}
 .leg li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+.leg.foco li{opacity:.4}.leg.foco li.on{opacity:1;border-color:var(--ink);background:#fff}
 .paineis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:14px}
 .painel{background:#fff;border-radius:14px;padding:16px}
 .painel h3{font-size:19px;margin-bottom:4px}
@@ -89,13 +117,34 @@ button,input,select{font:inherit;font-size:16px}
 .taxi small{display:block;font-size:13px;color:#a9a9b4;margin-top:10px;max-width:75ch}
 .ver-mais{margin-top:10px;min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:10px;background:#fff;cursor:pointer}
 </style>
+<nav class="abas" aria-label="Seções do Radar"><div class="wrap"><a href="#inicio" id="at-inicio" class="home"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Início</a><a href="#gastos" id="at-gastos" hidden>Quanto custa</a><a href="#mapa" id="at-mapa" hidden>Pedidos por bairro</a><a href="#vereadores" id="at-ver">Vereadores</a><a href="#como-ler" id="at-ler">Como ler</a></div></nav>
 <section class="taxi" id="taxi" hidden aria-label="Contador estimado do custo da folha"><div class="wrap" id="g-cont"></div></section>
+<style>
+.inicio{padding-top:26px;padding-bottom:30px}
+.inicio h2{font-size:clamp(22px,4vw,28px);margin-bottom:12px}
+.atal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.atal a{display:block;border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none;transition:transform .18s,box-shadow .18s,border-color .18s}
+.atal a:hover{transform:translateY(-2px);border-color:var(--sun);box-shadow:0 8px 22px rgba(20,20,30,.08)}
+.atal span{display:block;font-size:14px;color:var(--mut)}
+.atal b{display:block;font:800 clamp(22px,4.5vw,28px)/1.15 "Libre Franklin",sans-serif;margin:6px 0;white-space:nowrap}
+.atal em{font-style:normal;color:var(--sun);font-weight:600;font-size:15px}
+.inic{margin-top:18px;border-radius:14px;padding:18px;background:var(--sunbg);display:grid;gap:6px}
+.inic strong{font:800 20px "Libre Franklin",sans-serif}
+.inic p{margin:0;max-width:70ch}
+</style>
+<section class="inicio wrap" id="inicio" hidden>
+  <h2>O que você encontra aqui</h2>
+  <div class="atal" id="in-atal"></div>
+  <div class="inic"><strong>Uma iniciativa do Fiscaliza Alvorada</strong>
+    <p>O Radar é feito pelo Fiscaliza Alvorada para qualquer morador acompanhar a Câmara de Vereadores. Usa só dados oficiais da Câmara, mostra a fonte de cada número e trata todos os vereadores com a mesma regra, sem nota e sem opinião.</p>
+    <p>Encontrou um erro ou quer sugerir algo? Fale com a gente no Instagram <a href="https://www.instagram.com/fiscalizaalvorada/">@fiscalizaalvorada</a>.</p></div>
+</section>
 <section class="gastos" id="gastos" hidden>
   <div class="wrap">
     <h2>Quanto custa a Câmara</h2>
     <p class="nota" id="g-intro"></p>
     <div class="kpis" id="g-kpis"></div>
-    <div class="painel"><h3>Para onde vai a folha de pagamento</h3><div class="pilha" id="g-pilha"></div><ul class="leg" id="g-leg"></ul></div>
+    <div class="painel"><h3>Para onde vai a folha de pagamento</h3><div class="pilha" id="g-pilha" role="list"></div><div class="pinfo" id="g-pinfo" aria-live="polite"></div><ul class="leg" id="g-leg"></ul></div>
     <div class="paineis">
       <div class="painel"><h3>Custo de cada gabinete por mês</h3><p class="nota">Subsídio do vereador mais o salário bruto da equipe lotada no gabinete. Toque num nome para abrir a ficha.</p><ol class="rk" id="g-gab"></ol><p class="nota" id="g-gab-nota"></p></div>
       <div class="painel"><h3 id="g-d-tit">Quem mais recebeu diárias</h3><p class="nota">Diárias são pagas para viagens a serviço. Soma de todos os pagamentos do ano.</p><ol class="rk" id="g-dia"></ol><button class="ver-mais" id="g-dia-mais">Ver todos</button></div>
@@ -209,7 +258,7 @@ button,input,select{font:inherit;font-size:16px}
 <section class="wrap" id="ficha" hidden aria-live="polite"></section>
 
 <style>
-.ajuda{background:#fafafa;border-top:1px solid var(--line);margin-top:30px;padding:28px 0 40px}
+.ajuda{background:#fafafa;padding:28px 0 40px}
 .ajuda h2{font-size:24px;margin-bottom:10px}
 .ajuda dl{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;max-width:70ch}
 .ajuda dt{font-weight:600;margin-top:10px}.ajuda dd{margin:0;color:#33333b}
@@ -233,6 +282,8 @@ button,input,select{font:inherit;font-size:16px}
     <p>Encontrou um erro? Avise pelo Instagram <a href="https://www.instagram.com/fiscalizaalvorada/">@fiscalizaalvorada</a> que a gente corrige.</p>
   </div>
 </footer>
+<div class="assina"><div class="wrap">Radar da Câmara de Alvorada · uma iniciativa do <a href="https://www.instagram.com/fiscalizaalvorada/">Fiscaliza Alvorada</a> · dados oficiais da Câmara Municipal · <a href="#inicio">página inicial</a></div></div>
+<style>.assina{border-top:1px solid var(--line);padding:18px 0 26px;font-size:14px;color:var(--mut);text-align:center}</style>
 
 <script>
 {
@@ -285,9 +336,9 @@ function paginada(el,itens,render,tam=30){
 
 async function abre(id){
   const v=R.vereadores.find(x=>String(x.id)===String(id)); if(!v){fecha();return}
-  $('#lista').hidden=true; $('#gastos').hidden=true; $('#taxi').hidden=true; $('#mapa').hidden=true; const F=$('#ficha'); F.hidden=false;
+  $('#lista').hidden=true; $('#gastos').hidden=true; $('#taxi').hidden=true; $('#mapa').hidden=true; $('#inicio').hidden=true; const F=$('#ficha'); F.hidden=false;
   F.innerHTML=`<button class="volta">← Todos os vereadores</button><p class="nota">Carregando a ficha…</p>`;
-  F.querySelector('.volta').onclick=()=>{location.hash='';};
+  F.querySelector('.volta').onclick=()=>{location.hash='vereadores';};
   window.scrollTo(0,0);
   const d=await dados(v.id);
   const pct=v.sessoes?Math.round(100*v.presente/v.sessoes):0;
@@ -315,7 +366,7 @@ async function abre(id){
     <p class="nota">Documentos em que aparece como autor ou coautor, pelo tipo oficial. Toque num tipo para ler um por um.</p>
     <div class="chips" id="c-prop">${R.grupos.filter(([k])=>v.grupos[k]).map(([k,nome],i)=>`<button class="chip" aria-pressed="${i===0}" data-g="${k}">${esc(nome)}<em>${n(v.grupos[k])}</em></button>`).join('')}</div>
     <div id="l-prop"></div></div>`;
-  F.querySelector('.volta').onclick=()=>{location.hash='';};
+  F.querySelector('.volta').onclick=()=>{location.hash='vereadores';};
 
   const rPres=x=>`<li><div class="t"><a href="${linkSessao(x[0])}">${esc(x[1])}</a></div><div class="m">${dt(x[2])} · ${x[3]?'presente':'ausente'}</div></li>`;
   const pres=t=>paginada(F.querySelector('#l-pres'),t==='f'?faltas:d.pres,rPres);
@@ -331,6 +382,7 @@ async function abre(id){
   const props=g=>paginada(F.querySelector('#l-prop'),d.props.filter(x=>x[5]===g),rProp);
   F.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{F.querySelectorAll('[data-g]').forEach(c=>c.setAttribute('aria-pressed',c===b));props(b.dataset.g)});
   const g0=F.querySelector('[data-g]'); if(g0) props(g0.dataset.g); else F.querySelector('#l-prop').innerHTML='<p class="nota">Nenhuma proposta registrada no período.</p>';
+  anima(F);
 }
 const ROT={'Cargo de Confiança':['Cargos de confiança','#d9480f'],'Vereadores':['Subsídio dos vereadores','#16161a'],'Estagiário':['Estagiários','#f2a65a'],'Regime Jurídico Único':['Servidores efetivos','#8f8f99'],'CEDIDO':['Cedidos por outros órgãos','#c9c9d1']};
 const lugar=lista=>{let pos=0,ant=null;return lista.map((x,i)=>{if(x.total!==ant){pos=i+1;ant=x.total}return [pos,x]})};
@@ -389,10 +441,25 @@ function painelGastos(){
     ['Gabinetes dos vereadores no mês',rs(somaGab),`${Math.round(100*somaGab/G.folhaTotal)}% da folha · <a href="${G.fontes.lotacao}">fonte</a>`],
     ['Cargos de confiança no mês',rs(reg['Cargo de Confiança']||0),`em toda a Câmara · <a href="${G.fontes.folha}">fonte</a>`],
     ['Diárias pagas em '+anos,rs(G.diariasTotal),`${n(G.diarias.length)} pagamentos · <a href="${G.fontes.diarias}">fonte</a>`]
-  ].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
+  ].map((k,i)=>`<div class="kpi"><span>${k[0]}</span><b data-conta="${[G.folhaTotal,somaGab,reg['Cargo de Confiança']||0,G.diariasTotal][i]}">${k[1]}</b><span>${k[2]}</span></div>`).join('');
   const ordem=Object.entries(reg).sort((a,b)=>b[1]-a[1]);
-  $('#g-pilha').innerHTML=ordem.map(([k,x])=>`<i style="width:${100*x/G.folhaTotal}%;background:${(ROT[k]||[k,'#ddd'])[1]}" title="${esc((ROT[k]||[k])[0])}"></i>`).join('');
-  $('#g-leg').innerHTML=ordem.map(([k,x])=>`<li style="--c:${(ROT[k]||[k,'#ddd'])[1]}">${esc((ROT[k]||[k])[0])}: <b>${rs(x)}</b></li>`).join('');
+  const rot=k=>(ROT[k]||[k,'#ddd']);
+  $('#g-pilha').innerHTML=ordem.map(([k,x],i)=>`<i role="listitem" tabindex="0" data-k="${i}" style="--i:${i};flex:${x} 1 0;min-width:6px;background:${rot(k)[1]}" aria-label="${esc(rot(k)[0])}: ${rs(x)}"></i>`).join('');
+  $('#g-leg').innerHTML=ordem.map(([k,x],i)=>`<li data-k="${i}" style="--c:${rot(k)[1]}">${esc(rot(k)[0])}</li>`).join('');
+  const info=i=>{
+    if(i==null){$('#g-pinfo').innerHTML=`<span class="nota" style="margin:0">Passe o mouse ou toque numa cor para ver quanto vai para cada grupo. Total: <b style="font-size:17px">${rs(G.folhaTotal)}</b></span>`;return;}
+    const [k,x]=ordem[i];
+    $('#g-pinfo').innerHTML=`${esc(rot(k)[0])}<br><b>${rs(x)}</b><span class="pc">${dec(100*x/G.folhaTotal,1)}% da folha</span>`;
+  };
+  let fixo=null;
+  const foca=i=>{['#g-pilha','#g-leg'].forEach(q=>{const c=$(q);c.classList.toggle('foco',i!=null);c.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',i!=null&&+el.dataset.k===i));});info(i);};
+  ['#g-pilha','#g-leg'].forEach(q=>{const c=$(q);
+    c.addEventListener('mouseover',e=>{const el=e.target.closest('[data-k]');if(el)foca(+el.dataset.k);});
+    c.addEventListener('mouseleave',()=>foca(fixo));
+    c.addEventListener('focusin',e=>{const el=e.target.closest('[data-k]');if(el)foca(+el.dataset.k);});
+    c.addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(!el)return;const i=+el.dataset.k;fixo=fixo===i?null:i;foca(fixo);});
+  });
+  info(null);
   const max=Math.max(...G.gabinetes.map(g=>g.custo));
   $('#g-gab').innerHTML=G.gabinetes.map((g,i)=>`<li><button data-v="${g.id}"><span class="ps">${i+1}</span><span class="nm">${esc(nome(g.id))}</span><span class="vl">${rs(g.custo)}</span><span class="br"><i style="width:${100*g.custo/max}%"></i></span><span class="dt">${g.pessoas?`${n(g.pessoas)} na equipe (${n(g.ccs)} ${g.ccs===1?'CC':'CCs'}, ${n(g.estagiarios)} ${g.estagiarios===1?'estagiário':'estagiários'})`:'sem equipe lotada no nome'}${g.subsidio?'':' · sem subsídio no mês'}</span></button></li>`).join('');
   const pres=G.outros.filter(o=>/presid/i.test(o[0])).reduce((a,o)=>[a[0]+o[1],a[1]+o[2]],[0,0]);
@@ -407,6 +474,15 @@ function painelGastos(){
   $('#g-fim').innerHTML=`Passagens aéreas são pagas a uma agência de viagens e o portal não informa quem viajou, por isso não aparecem por vereador. <a href="${G.fontes.passagens}">Ver o total de passagens no portal</a>.`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.rk button[data-v]'); if(b) location.hash='v'+b.dataset.v;});
+
+function painelInicio(){
+  const ativos=R.vereadores.filter(v=>v.ativo).length;
+  const cards=[];
+  if(G) cards.push(['#gastos','Quanto custa a Câmara',rs(G.folhaTotal),`folha de ${mes(G.folhaMes)}: gabinetes, cargos de confiança e diárias`,'Ver os gastos']);
+  if(M) cards.push(['#mapa','Pedidos por bairro',n(M.total)+' pedidos','o que os vereadores pediram para cada rua e bairro','Procurar minha rua']);
+  cards.push(['#vereadores','Vereadores',n(ativos)+' em exercício','presença, votos, propostas e gastos de cada um','Ver os vereadores']);
+  $('#in-atal').innerHTML=cards.map(c=>`<a href="${c[0]}"><span>${c[1]}</span><b>${c[2]}</b><span>${esc(c[3])}</span><em>${c[4]} →</em></a>`).join('');
+}
 
 let M=null, PED=null, carregandoPed=null;
 const CORES=['#fde6d6','#f8c7a6','#f19c6c','#e5703c','#c9400c'];
@@ -485,8 +561,34 @@ async function busca(){
 }
 {let tb; $('#mp-q').addEventListener('input',()=>{clearTimeout(tb);tb=setTimeout(busca,300);});}
 
-function fecha(){$('#ficha').hidden=true;$('#lista').hidden=false;if(G){$('#gastos').hidden=false;$('#taxi').hidden=false;}if(M)$('#mapa').hidden=false;}
-function rota(){const m=location.hash.match(/^#v(\d+)$/); if(m) abre(m[1]); else fecha();}
+const MOVE=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function conta(el){
+  const alvo=+el.dataset.conta, fmt=el.dataset.fmt==='dec'?(v=>dec(v)):rs;
+  if(!MOVE||!isFinite(alvo)){el.textContent=fmt(alvo);return;}
+  const t0=performance.now(), dur=900;
+  const passo=t=>{const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3); el.textContent=fmt(alvo*e); if(p<1) requestAnimationFrame(passo);};
+  requestAnimationFrame(passo);
+}
+function anima(sec){
+  if(!sec||sec.hidden) return;
+  sec.querySelectorAll('.grade,.rk,.kpis,.ritmo,.trio,.barras,.atal').forEach(lista=>[...lista.children].forEach((el,i)=>el.style.setProperty('--i',Math.min(i,14))));
+  sec.classList.remove('entra'); void sec.offsetWidth; sec.classList.add('entra');
+  sec.querySelectorAll('[data-conta]').forEach(conta);
+}
+const ABAS={inicio:['#taxi','#inicio'],gastos:['#gastos'],mapa:['#mapa'],vereadores:['#lista'],'como-ler':['#como-ler']};
+const temAba=a=>a==='gastos'?!!G:a==='mapa'?!!M:true;
+const ALIAS={'':'inicio',taxi:'inicio',lista:'vereadores',indice:'inicio'};
+function rota(){
+  if(!R) return;
+  const h=decodeURIComponent(location.hash.slice(1)), m=h.match(/^v(\d+)$/);
+  let aba=m?'vereadores':(ALIAS[h]||h);
+  if(!ABAS[aba]||!temAba(aba)) aba='inicio';
+  for(const [k,sel] of Object.entries(ABAS)) sel.forEach(q=>{const el=$(q); if(el) el.hidden=m?true:k!==aba;});
+  $('#ficha').hidden=!m;
+  document.querySelectorAll('.abas a').forEach(a=>{if(a.getAttribute('href')==='#'+aba) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');});
+  const barra=document.querySelector('.abas');
+  if(m) abre(m[1]); else { if(barra&&scrollY>barra.offsetTop) window.scrollTo(0,barra.offsetTop); ABAS[aba].forEach(q=>anima($(q))); }
+}
 
 $('#q').addEventListener('input',lista);
 document.addEventListener('click',e=>{const b=e.target.closest('.ficha'); if(b) location.hash='v'+b.dataset.id;});
@@ -495,6 +597,7 @@ window.addEventListener('hashchange',rota);
 Promise.all([fetch('dados/resumo.json').then(r=>r.json()),fetch('dados/gastos.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('dados/mapa.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([r,g,m])=>{
   R=r; P=r.portal; G=g; M=m;
   try{painelGastos();}catch(e){$('#gastos').hidden=true;$('#taxi').hidden=true;}
+  try{painelInicio();}catch(e){console.error(e);}
   try{painelMapa();}catch(e){$('#mapa').hidden=true;console.error(e);}
   const at=new Date(r.atualizado);
   $('#meta').innerHTML=`Dados de ${dt(r.periodo[0])} a ${dt(r.periodo[1])} · ${n(r.sessoes)} sessões · ${n(r.totalProps)} documentos · atualizado em ${at.toLocaleDateString('pt-BR')} às ${at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · <a href="#como-ler">como ler</a>`;
