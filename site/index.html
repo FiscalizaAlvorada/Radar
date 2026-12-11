@@ -26,7 +26,7 @@ button,input,select{font:inherit;font-size:16px}
 @keyframes cresce{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .entra{animation:surge .35s ease-out both}
 .entra .grade>li,.entra .atal>a,.entra .rk>li,.entra .kpi,.entra .ritmo>div,.entra .trio>div{animation:surge .45s ease-out both;animation-delay:calc(var(--i,0) * 40ms)}
-.entra .rk .br i,.entra .rank .comp i b,.entra .barras .br i,.entra .barra i,.entra .pilha i,.mp-painel .barras .br i{transform-origin:left center;animation:cresce .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 40ms + .1s)}
+.entra .rk .br i,.entra .rank .comp i b,.entra .barras .br i,.entra .barra i,.entra .pilha i,.mp-painel .barras .br i{transform-origin:left center;animation:cresce .8s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0) * 40ms + .1s)}
 .entra .pilha i{animation-delay:calc(var(--i,0) * 90ms + .15s)}
 .ficha,.rank>li,.kpi,.grupo-rua,.chip{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
 .ficha:hover,.rank>li:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,20,30,.08)}
@@ -79,7 +79,10 @@ details[open]>.conta,details[open]>ul,details[open]>div,details[open]>table{anim
 .pilha{display:flex;gap:3px;height:30px;margin:12px 0 8px}
 .pilha i{display:block;height:100%;border-radius:6px;cursor:pointer;transition:opacity .2s,transform .2s,filter .2s;outline-offset:2px}
 .pilha i:first-child{border-radius:8px 6px 6px 8px}
-.pilha.foco i{opacity:.22}.pilha.foco i.on{opacity:1;transform:scaleY(1.18);filter:saturate(1.15)}
+.pilha i{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pilha i span{font:800 15px "Libre Franklin",sans-serif;color:var(--tx);opacity:0;transition:opacity .2s;white-space:nowrap;pointer-events:none}
+.pilha i.on span{opacity:1}
+.pilha.foco i{opacity:.22}.pilha.foco i.on{opacity:1;transform:scaleY(1.18);filter:saturate(1.15);overflow:visible}
 .pinfo{min-height:48px;font-size:15px;margin:4px 0 10px;transition:opacity .2s}
 .pinfo b{font:800 22px "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums}
 .pinfo .pc{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:6px;background:var(--sunbg);color:#9a3412;font-weight:600}
@@ -290,6 +293,7 @@ details[open]>.conta,details[open]>ul,details[open]>div,details[open]>table{anim
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const n=x=>Number(x||0).toLocaleString('pt-BR');
+const dec=(x,c=2)=>Number(x||0).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
 const dt=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'sem data';
 const ini=nome=>nome.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const VOTO={FAVORAVEL:'A favor',CONTRARIO:'Contra',ABSTIDO:'Absteve-se',AUSENTE:'Ausente na votação',SEM_VOTO:'Sem voto'};
@@ -444,7 +448,7 @@ function painelGastos(){
   ].map((k,i)=>`<div class="kpi"><span>${k[0]}</span><b data-conta="${[G.folhaTotal,somaGab,reg['Cargo de Confiança']||0,G.diariasTotal][i]}">${k[1]}</b><span>${k[2]}</span></div>`).join('');
   const ordem=Object.entries(reg).sort((a,b)=>b[1]-a[1]);
   const rot=k=>(ROT[k]||[k,'#ddd']);
-  $('#g-pilha').innerHTML=ordem.map(([k,x],i)=>`<i role="listitem" tabindex="0" data-k="${i}" style="--i:${i};flex:${x} 1 0;min-width:6px;background:${rot(k)[1]}" aria-label="${esc(rot(k)[0])}: ${rs(x)}"></i>`).join('');
+  $('#g-pilha').innerHTML=ordem.map(([k,x],i)=>`<i role="listitem" tabindex="0" data-k="${i}" style="--i:${i};flex:${x} 1 0;min-width:6px;background:${rot(k)[1]};--tx:${k==='Vereadores'||k==='Cargo de Confiança'?'#fff':'#16161a'}" aria-label="${esc(rot(k)[0])}: ${rs(x)}, ${dec(100*x/G.folhaTotal,1)}% da folha"><span>${dec(100*x/G.folhaTotal,1)}%</span></i>`).join('');
   $('#g-leg').innerHTML=ordem.map(([k,x],i)=>`<li data-k="${i}" style="--c:${rot(k)[1]}">${esc(rot(k)[0])}</li>`).join('');
   const info=i=>{
     if(i==null){$('#g-pinfo').innerHTML=`<span class="nota" style="margin:0">Passe o mouse ou toque numa cor para ver quanto vai para cada grupo. Total: <b style="font-size:17px">${rs(G.folhaTotal)}</b></span>`;return;}
